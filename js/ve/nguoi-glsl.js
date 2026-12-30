@@ -18,7 +18,7 @@ export const BONG_F = DAU + `void main(){}`;
 /** Sáng cho vật di chuyển: lửa, trăng hoặc nắng, nền trời, hắt đất. */
 export const SANG_DONG = `
 vec3 sangDong(vec3 P,vec3 N,float ao,float bl,float bh,float quan,out vec3 Ll,out vec3 El,out vec3 Eh){ Ll=uLua.xyz-P; float d2=dot(Ll,Ll); Ll*=inversesqrt(max(d2,1e-4)); float nl=dot(N,Ll),nh=dot(N,uHuong.xyz); El=uMauLua.rgb*(uLua.w*xaLua(d2)); Eh=uMauH.rgb*bh; float aoM=mix(ao,1.,.25);
-  vec3 e=El*(max((nl+quan)/(1.+quan),0.)*bl*mix(1.,ao,.35)+.045*ao)+Eh*max((nh+quan*.6)/(1.+quan*.6),0.)*mix(1.,ao,.4); float u=N.y*.5+.5; e+=mix(uDat.rgb,uTroi.rgb,u)*PI*.55*ao+uMauLua.rgb*(uLua.w*.40*ao*(1.-u)/(1.+d2*.05)); return e; }
+  vec3 e=El*(max((nl+quan)/(1.+quan),0.)*bl*mix(1.,ao,.35)+.045*ao)+Eh*max((nh+quan*.6)/(1.+quan*.6),0.)*mix(1.,ao,.4); float u=N.y*.5+.5; e+=mix(uDat.rgb,uTroi.rgb,u)*PI*mix(.55,.80,uMauDen.w)*ao+uMauLua.rgb*(uLua.w*.40*ao*(1.-u)/(1.+d2*.05)); return e; }
 `;
 export const DAN_F = DAU + CHUNG + `
 in vec3 vP, vN, vG; in vec4 vX; in float vK; flat in int vL, vH; out vec4 o; uniform sampler2DArray uVM, uVP2; uniform vec4 uMauA[14], uMauV[14], uTr[14], uKh[14]; // uMauA: màu áo choàng, w: kiểu viền; uMauV: màu viền, w: cháy; uTr: sáng viền chọn, mờ, xám, màu viền sáng

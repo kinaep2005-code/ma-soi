@@ -20,9 +20,12 @@ export class San {
   co() { const d = Math.min(3, window.devicePixelRatio || 1), W = Math.max(2, Math.round(this.cv.clientWidth * d)), H = Math.max(2, Math.round(this.cv.clientHeight * d)); if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; } return [W, H]; }
   batDau() { if (this.chay) return; this.chay = true; let q = 0; const f = (n) => { if (!this.chay) return; q = requestAnimationFrame(f); const dt = this.nhip.tick(n, true); if (dt) this.buoc(Math.min(dt, 0.05)); }; q = requestAnimationFrame(f); }
   dung() { this.chay = false; }
-  buoc(dt0) {
+  /** Một nhịp: tính rồi vẽ. */
+  buoc(dt) { const [W, H] = this.co(); const K = this.tien(dt, W, H); this.ve(W, H, K); }
+  /** Tính tiếp mọi thứ trong dt giây mà không vẽ. */
+  tien(dt0, W = this.cv.width, H = this.cv.height) {
     const dt = dt0 * this.toc; this.tg += dt; for (const k in this.dich) { const d = this.dich[k]; d.t += dt; const u = kep(d.t / d.s, 0, 1), e = u * u * (3 - 2 * u); this.G[k] = Array.isArray(d.b) ? d.b.map((v, i) => d.a[i] + (v - d.a[i]) * e) : d.a + (d.b - d.a) * e; if (u >= 1) delete this.dich[k]; }
-    const K = this.gio.nhip(dt); for (const f of [...this.nghe]) f(dt, this.tg); this.dan.nhip(dt); this.soi.nhip(dt); this.do.nhip(dt); const [W, H] = this.co(); for (const k of ['duoi', 'phai']) { const a = this.may[k] || 0, b = this.che?.[k] || 0; this.may[k] = Math.abs(b - a) < 0.001 ? b : a + (b - a) * (1 - Math.exp(-dt * 7)); } this.may.nhip(dt, (W * (1 - (this.may.phai || 0))) / (H * (1 - (this.may.duoi || 0)))); this.ve(W, H, K);
+    const K = this.gio.nhip(dt); for (const f of [...this.nghe]) f(dt, this.tg); this.dan.nhip(dt); this.soi.nhip(dt); this.do.nhip(dt); for (const k of ['duoi', 'phai']) { const a = this.may[k] || 0, b = this.che?.[k] || 0; this.may[k] = Math.abs(b - a) < 0.001 ? b : a + (b - a) * (1 - Math.exp(-dt * 7)); } this.may.nhip(dt, (W * (1 - Math.abs(this.may.phai || 0))) / (H * (1 - (this.may.duoi || 0)))); return K;
   }
   ve(W, H, K = this.gio.o) {
     const t = this.tg, G = this.G, mp = MP[this.nhip.nac] * 1e6 * (this.nhe ? 0.8 : 1), ti = (this.ti = Math.min(1, Math.sqrt(mp / (W * H)))), w = Math.max(2, Math.round(W * ti)), h = Math.max(2, Math.round(H * ti)), vp = this.may.khung(W, H); const rung = 1 + 0.10 * Math.sin(t * 11.3) * Math.sin(t * 7.1) + 0.07 * Math.sin(t * 23.7 + 1) + 0.05 * Math.sin(t * 5.3);
