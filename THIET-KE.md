@@ -1,6 +1,6 @@
 # Ma Sói: tài liệu thiết kế
 
-Game ma sói 3D trên web, máy tính và điện thoại. Luật theo thể loại quen thuộc quanh đống lửa (tham khảo cách chơi của Agrou), tên, hình, nhân vật, lời thoại tự làm.
+Game ma sói 3D trên web, máy tính và điện thoại. Luật theo thể loại quen thuộc quanh đống lửa (tham khảo các trò ma sói trực tuyến), tên, hình, nhân vật, lời thoại tự làm.
 
 ## Bối cảnh
 Sân đình một làng Việt đêm trăng: đình làng, cây đa, giếng, cổng làng, lũy tre, nhà tranh, ao nước. Giữa sân là đống lửa. Tối đa 12 người ngồi thành vòng, mỗi người đeo một mặt nạ giấy bồi con giáp:

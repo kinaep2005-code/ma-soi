@@ -18,7 +18,7 @@ export class San {
   /** Đưa một số đo của khung hình tới đích trong s giây. */
   toi(k, v, s = 0.8) { if (s <= 0) { this.G[k] = v; delete this.dich[k]; } else this.dich[k] = { a: Array.isArray(this.G[k]) ? [...this.G[k]] : this.G[k], b: v, t: 0, s }; }
   co() { const d = Math.min(3, window.devicePixelRatio || 1), W = Math.max(2, Math.round(this.cv.clientWidth * d)), H = Math.max(2, Math.round(this.cv.clientHeight * d)); if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; } return [W, H]; }
-  batDau() { if (this.chay) return; this.chay = true; let q = 0; const f = (n) => { if (!this.chay) return; q = requestAnimationFrame(f); const dt = this.nhip.tick(n, true); if (dt) this.buoc(Math.min(dt, 0.05)); }; q = requestAnimationFrame(f); }
+  batDau() { if (this.chay) return; this.chay = true; let q = 0, cu = 0; const f = (n) => { if (!this.chay) return; q = requestAnimationFrame(f); const dt = this.nhip.tick(n, true); if (!dt) return; const that = Math.min(0.32, (n - (cu || n)) / 1000); cu = n; if (that < 0.06) return this.buoc(Math.min(dt, 0.05)); /* máy vẽ chậm: chia nhỏ quãng thật để cảnh vẫn chạy đúng giờ, không thành quay chậm */ const k = Math.ceil(that / 0.04), [W, H] = this.co(); for (let i = 1; i < k; i++) this.tien(that / k, W, H); this.buoc(that / k); }; q = requestAnimationFrame(f); }
   dung() { this.chay = false; }
   /** Một nhịp: tính rồi vẽ. */
   buoc(dt) { const [W, H] = this.co(); const K = this.tien(dt, W, H); this.ve(W, H, K); }
