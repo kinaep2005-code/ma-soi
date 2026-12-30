@@ -83,11 +83,11 @@ def sung(): ph('sung', 'bolt_action_rifle_7_62', 4200, lambda p: W3(np.stack([-p
 def dao(): ph('dao', 'ornate_medieval_dagger', 2600, lambda p: np.stack([p[:, 1], p[:, 2] + .02, p[:, 0]], 1), ('scabbard',))
 def guom(): ph('guom', 'wooden_handle_saber', 2400, lambda p: np.stack([p[:, 0], p[:, 2] + .03, p[:, 1]], 1))
 def xem(nguon): bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=NG + f'khoi/{nguon}/{nguon}.gltf'); P = np.concatenate([np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in bpy.data.objects if o.type == 'MESH']); print(nguon, len(P), P.min(0).round(3), P.max(0).round(3))
-TEN = 'bom phitieu nen qua sung dao buc bucx bucb'.split()   # chỉ gói những món trang có dùng
+TEN = 'bom phitieu nen qua sung dao buc bucx bucb cui cuib'.split()   # chỉ gói những món trang có dùng
 def goi():
     P, N, C, M, T, moc = [], [], [], [], [], []; o = ti = 0; g = lambda c: u8(np.clip(c, 0, 1) ** (1 / 2.2))
     for t in TEN:
-        q = np.load(TAM + f'dv_{t}.npz'); co = float(np.abs(q['P']).max()) * 1.001; od, f = xep_dinh(q['P'], q['T']); P.append(np.concatenate([np.round(q['P'][od] / co * 32767).astype('i2'), np.zeros((len(od), 1), 'i2')], 1)); N.append(np.concatenate([i8(q['N'][od]), np.zeros((len(od), 1), 'i1')], 1)); C.append(np.concatenate([g(q['C'][od]), np.round(q['M'][od, 3:]).astype('u1')], 1)); M.append(np.concatenate([u8(q['M'][od, :3]), u8(q['AO'][od, None]) if 'AO' in q else np.full((len(od), 1), 255, 'u1')], 1)); T.append(f + o); moc.append(dict(ten=t, dau=ti, so=f.size, co=round(co, 5))); o += len(od); ti += f.size
+        q = np.load(TAM + f'dv_{t}.npz'); co = float(np.abs(q['P']).max()) * 1.001; od, f = xep_dinh(q['P'], q['T']); uv = q['UV'][od] if 'UV' in q else np.zeros((len(od), 2)); P.append(np.concatenate([np.round(q['P'][od] / co * 32767).astype('i2'), np.round(np.clip(uv[:, :1] / 4, -1, 1) * 32767).astype('i2')], 1)); N.append(np.concatenate([i8(q['N'][od]), np.round(np.clip(uv[:, 1:] * 2, -1, 1) * 127).astype('i1')], 1)); C.append(np.concatenate([g(q['C'][od]), np.round(q['M'][od, 3:]).astype('u1')], 1)); M.append(np.concatenate([u8(q['M'][od, :3]), u8(q['AO'][od, None]) if 'AO' in q else np.full((len(od), 1), 255, 'u1')], 1)); T.append(f + o); moc.append(dict(ten=t, dau=ti, so=f.size, co=round(co, 5))); o += len(od); ti += f.size
     ghi_bin('do-vat.json', dict(moc=moc), dict(P=np.concatenate(P).ravel(), N=np.concatenate(N).ravel(), C=np.concatenate(C).ravel(), M=np.concatenate(M).ravel(), T=np.concatenate(T).astype('u4').ravel())); print('đỉnh', o, 'mặt', ti // 3)
 if __name__ == '__main__':
     for t in sys.argv[1:]: xem(t[4:]) if t.startswith('xem:') else globals()[t]()

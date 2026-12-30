@@ -28,6 +28,8 @@ export async function anh2(gl, url, { srgb = false, kenh = 4, ...k } = {}) {
   if (kenh === 1) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); loc(gl, gl.TEXTURE_2D, k); t.w = im.width; t.h = im.height; im.close && im.close(); return t;
 }
 
+/** Những ngọn nhỏ liếm quanh đống củi, bên ngọn chính. nh: lệch nhịp cho mỗi ngọn cháy một kiểu. */
+const NGON_NHO = [{ x: 0.17, y: 0.085, z: 0.13, cao: 1.02, rong: 0.74, nh: 3 }, { x: -0.18, y: 0.085, z: 0.10, cao: 0.86, rong: 0.70, nh: 8 }, { x: 0.05, y: 0.085, z: -0.20, cao: 1.10, rong: 0.76, nh: 13 }, { x: -0.10, y: 0.125, z: -0.13, cao: 0.94, rong: 0.62, nh: 6 }, { x: 0.01, y: 0.075, z: 0.22, cao: 0.70, rong: 0.60, nh: 11 }];
 export class Canh {
   constructor(gl, { nhe = false } = {}) {
     Object.assign(this, { gl, nhe, kho: [], F: null, vat: [], bl: 0, gocLua: [0, 0.8, 0] });
@@ -79,16 +81,16 @@ export class Canh {
     gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); const lx = [G.phai[0], G.phai[1], G.phai[2]];
     if (K.den > 0.02) { gl.useProgram(p.quang.p); gl.uniform4f(p.quang.u('uX'), ...G.phai, 0); gl.uniform4f(p.quang.u('uY'), ...G.len, 0); gl.bindVertexArray(this.dnh.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.dnh.n); }
     for (const x of this.vat) x.veTrong && x.veTrong(G, K);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.veLua(G, K, { x: 0, y: 0.06, z: 0, cao: 1.95, rong: 1.10, manh: K.lua * (G.lua ?? 1), mau: G.mauNgon });
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); { const manh = K.lua * (G.lua ?? 1), xa = NGON_NHO.slice(0, this.nhe ? 2 : 5).map((q) => ({ ...q, d: (q.x - G.mat[0]) ** 2 + (q.z - G.mat[2]) ** 2 })).sort((a, b) => b.d - a.d), dG = G.mat[0] ** 2 + G.mat[2] ** 2; let da = false; for (const q of xa) { if (!da && q.d < dG) { da = true; this.veLua(G, K, { x: 0, y: 0.11, z: 0, cao: 1.95, rong: 1.42, manh, mau: G.mauNgon, chan: 0.11 }); } this.veLua(G, K, { ...q, manh: manh * 0.85, mau: G.mauNgon, chan: 0.14, mot: true }); } if (!da) this.veLua(G, K, { x: 0, y: 0.11, z: 0, cao: 1.95, rong: 1.42, manh, mau: G.mauNgon, chan: 0.11 }); }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.bindVertexArray(this.rong); gl.useProgram(p.hat.p); gl.uniform2f(p.hat.u('uMh'), G.w, G.h * G.kf); const hat = (l, n, k) => { gl.uniform4f(p.hat.u('uL'), l, n, k, 0); gl.drawArrays(gl.POINTS, 0, n); }; hat(0, this.nhe ? 60 : 110, G.tan ?? 1); if (K.sang < 0.5) hat(1, this.nhe ? 40 : 80, 1 - K.sang * 2); hat(2, this.nhe ? 90 : 220, 1);
     for (const x of this.vat) x.veSang && x.veSang(G, K);
     gl.depthMask(true); gl.disable(gl.BLEND); this._cuoi(G, K, F);
   }
   /** Một ngọn lửa: ba tấm ảnh xoay theo mắt, lệch khung nhau cho có chiều sâu. */
-  veLua(G, K, { x, y, z, cao, rong, manh, mau = [1, 1, 1], chan = 0.05, nh = 0 }) {
-    const { gl, p, T } = this; if (manh < 0.02) return; gl.useProgram(p.lua.p); gan(gl, 0, T.lua); gl.bindVertexArray(this.rong); const u = (n) => p.lua.u(n), d = [G.mat[0] - x, 0, G.mat[2] - z], l = Math.hypot(d[0], d[2]) || 1, ph = [d[2] / l, 0, -d[0] / l], c = cao * (0.62 + 0.38 * Math.min(1, manh)), gio = Math.sin(G.tg * 0.7 + nh) * 0.10 * (G.gio ?? 1);
-    gl.uniform3f(u('uPh'), ...ph); gl.uniform3f(u('uMauL'), ...mau); const lop = this.nhe ? [[0, 0.02, 1, 0]] : [[0.16, -0.12, 0.42, 1], [0, 0, 0.80, 0], [-0.14, 0.13, 0.40, 1]];
-    lop.forEach(([t, e, k, lat], i) => { gl.uniform4f(u('uD'), x - (d[0] / l) * t + ph[0] * e, y, z - (d[2] / l) * t + ph[2] * e, rong * (i === 1 || this.nhe ? 1 : 0.8)); gl.uniform3f(u('uLe'), c * (i === 1 || this.nhe ? 1 : 0.82), gio, 0); gl.uniform4f(u('uK2'), (G.tg * 24 + i * 23 + nh * 17) % 64, k * Math.min(1.25, 0.35 + manh), lat, chan); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
+  veLua(G, K, { x, y, z, cao, rong, manh, mau = [1, 1, 1], chan = 0.05, nh = 0, mot = false }) {
+    const { gl, p, T } = this; if (manh < 0.02) return; gl.useProgram(p.lua.p); gan(gl, 0, T.lua); gl.bindVertexArray(this.rong); const u = (n) => p.lua.u(n), d = [G.mat[0] - x, 0, G.mat[2] - z], l = Math.hypot(d[0], d[2]) || 1, ph = [d[2] / l, 0, -d[0] / l], ban = K.sang || 0 /* giữa ban ngày thì ngọn phải đậm hơn mới thấy */, c = cao * (0.62 + 0.38 * Math.min(1, manh + 0.35 * ban)), gio = Math.sin(G.tg * 0.7 + nh) * 0.10 * (G.gio ?? 1);
+    gl.uniform3f(u('uPh'), ...ph); gl.uniform3f(u('uMauL'), ...mau); const don = this.nhe || mot, lop = don ? [[0, 0.02, 1, nh & 1]] : [[0.16, -0.12, 0.42, 1], [0, 0, 0.80, 0], [-0.14, 0.13, 0.40, 1]];
+    lop.forEach(([t, e, k, lat], i) => { gl.uniform4f(u('uD'), x - (d[0] / l) * t + ph[0] * e, y, z - (d[2] / l) * t + ph[2] * e, rong * (i === 1 || don ? 1 : 0.8)); gl.uniform3f(u('uLe'), c * (i === 1 || don ? 1 : 0.82), gio, 0); gl.uniform4f(u('uK2'), (G.tg * 24 + i * 23 + nh * 17) % 64, k * Math.min(1.25, 0.35 + 0.32 * ban + manh), lat, chan); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
   }
   /** Bóng của người và vật di chuyển: quanh lửa, và theo hướng trăng hoặc nắng. */
   _veBong(G, K) {

@@ -8,6 +8,7 @@ Tý (chuột), Sửu (trâu), Dần (cọp), Mão (mèo), Thìn (rồng), Tỵ (
 
 ## Nét riêng về hình
 - Bóng của vòng người do lửa hắt lên tường nhà, mái đình; tới lượt sói thì bóng của kẻ là sói hóa thành bóng sói.
+- Đống lửa có củi thật: khúc to gác chéo, thanh dựng chụm, cành nhỏ, than, tro, vòng đá, bó củi xếp sẵn bên cạnh. Vỏ cây nứt, mặt chẻ lộ thớ gỗ, chỗ cháy đen nứt ô với kẽ đỏ lập lòe theo nhịp lửa; ngọn chính và năm ngọn nhỏ liếm quanh củi, gạch quanh đó ám muội.
 - Đống lửa là quan tòa: người bị cả làng kết tội thì lửa bùng lên cuốn đi. Lửa không đổi màu và cả làng không ai biết vai của người đó cho tới khi hết ván.
 - Ban đêm mí mắt khép lại, chỉ nghe tiếng; tới lượt mình thì mở mắt.
 - Màn bắt đầu: một đốm than bay lên theo phần đã tải, nhóm thành lửa, ánh sáng lan ra lộ dần từng chiếc mặt nạ, máy quay lùi lên thấy cả sân đình, trăng, sói tru.

@@ -1,6 +1,8 @@
 # Ma Sói
 
-Trò chơi Ma Sói 3D chạy thẳng trên trình duyệt, cho máy tính và điện thoại. Sân đình làng Việt trong đêm, mười hai người đeo mặt nạ con giáp ngồi quanh đống lửa, 24 vai theo luật Ma Sói kiểu mới. Người chơi ngồi trong vòng và nhìn bằng mắt của chính mình. Chơi một mình với máy, hoặc mở phòng rồi gửi mã cho bạn bè.
+Trò chơi Ma Sói 3D chạy thẳng trên trình duyệt, cho máy tính và điện thoại. Sân đình làng Việt trong đêm, mười hai người đeo mặt nạ con giáp ngồi quanh đống lửa, 24 vai theo luật Ma Sói kiểu mới. Người chơi ngồi trong vòng và nhìn bằng mắt của chính mình. Chơi một mình với máy, hoặc mở phòng rồi gửi link cho bạn bè.
+
+Khi đã bật GitHub Pages cho nhánh `main`, trò chơi nằm ở https://kinaep2005-code.github.io/ma-soi/.
 
 ## Mở trang
 
@@ -11,6 +13,14 @@ node cong-cu/may-chu.cjs 8080
 ```
 
 Rồi mở http://127.0.0.1:8080/. Đưa lên GitHub Pages hay máy chủ tĩnh nào cũng chạy nguyên như vậy. Phòng chơi chung và mic cần trang chạy bằng https.
+
+## Rủ bạn vào chơi
+
+1. Chủ phòng bấm **Tạo phòng**, rồi **Chép link mời** (trên điện thoại là **Gửi link mời**, mở thẳng bảng chia sẻ của máy).
+2. Bạn bè mở link, gõ tên rồi bấm **Vào**. Ai không có link thì bấm **Vào phòng** và gõ mã 5 ký tự.
+3. Đủ mặt thì chủ phòng bấm **Chia bài**. Ghế trống có máy ngồi thay, tối đa 12 người.
+
+Ảnh hiện ra khi dán link vào Zalo hay Messenger là `assets/anh-moi.jpg`, tên và câu giới thiệu nằm ở các thẻ `og:` trong `index.html`. Đổi địa chỉ trang thì sửa luôn địa chỉ trong các thẻ đó.
 
 ## Góc nhìn
 
@@ -72,7 +82,7 @@ Trưởng Làng do cả làng bầu, phiếu tính 1,5 và được ngồi trên
 Máy của chủ phòng giữ ván và gửi cho từng người đúng phần họ được biết, khóa riêng bằng khóa của người đó. Chủ phòng rời đi thì người kế tiếp cầm ván; ai mất mạng thì máy chơi hộ, quay lại là lấy lại ghế.
 
 - Mở trong Claude: đi qua khả năng `room` của trang, chỉ người đã đăng nhập và được mời mới vào được. Ở đây chưa bật mic.
-- Đặt ở web riêng: đi qua máy chủ MQTT công cộng của EMQX và HiveMQ, mọi gói đều mã hóa trước khi rời máy. Đây là máy chủ dùng thử chung của họ, chỉ hợp để chơi vui; mở cho đông người thì nên thay bằng máy chủ của mình.
+- Đặt ở web riêng: đi qua ba máy chủ MQTT công cộng (EMQX, HiveMQ, Eclipse) cùng một lúc, mọi gói đều mã hóa trước khi rời máy. Gói gửi đi khắp nơi rồi bỏ bản trùng, nên một hai máy chủ hỏng giữa ván thì phòng vẫn sống, cái nào sống lại thì tự nối lại. Đây là máy chủ dùng thử chung của họ, chỉ hợp để chơi vui; mở cho đông người thì nên thay bằng máy chủ của mình.
 - Nói bằng giọng nối thẳng giữa các máy (WebRTC), nên những người cùng phòng có thể thấy địa chỉ mạng của nhau. Hai mạng quá kín có thể không nối được tiếng, khi đó vẫn chat chữ bình thường.
 
 ## Kiểm tra
@@ -93,11 +103,17 @@ node cong-cu/kt-mang.mjs
 node cong-cu/kt-nhip.mjs
 ```
 
-`kt-trang.cjs` mở trang thật rồi tự chơi trọn ván với đủ 24 vai, cần gói `playwright` và một máy chủ tệp đang chạy.
+```bash
+node cong-cu/kt-duong.mjs
+```
+
+`kt-duong.mjs` dựng mấy máy chủ trung chuyển nhỏ ngay trên máy rồi cho chúng chết và sống lại giữa chừng; thêm `THAT=1` ở trước để thử với máy chủ thật. `kt-moi.cjs` mở hai trình duyệt, bấm đúng cảnh rủ bạn bằng link từ đầu tới lúc chủ phòng thoát.
+
+`kt-trang.cjs` mở trang thật rồi tự chơi trọn ván với đủ 24 vai. Hai bài mở trình duyệt cần gói `playwright` và một máy chủ tệp đang chạy.
 
 ## Dựng lại phần 3D
 
-Mỗi tệp trong `dung-hinh-3d/` tự ghi việc của nó ở dòng đầu. Cần Python có gói `bpy` (Blender 5), `numpy`, `scipy`, `Pillow`; đặt `NGUON` là nơi chứa vật liệu tải về, `TAM` là thư mục nháp. Thứ tự: `tai_nguon.py`, `lang.py`, `lat_mat.py`, `nen.py`, `la.py`, `nuong.py`, `goi_lang.py`, `goi_van.py`, `nui.py`, `lua.py`; rồi `dan.py`, `goi_dan.py`, `mat_na.py`, `goi_mn.py`, `chup_mat.py`, `soi.py`, `goi_soi.py`, `do_vat.py`, `buc.py`; cuối cùng là `do_vat.py goi`.
+Mỗi tệp trong `dung-hinh-3d/` tự ghi việc của nó ở dòng đầu. Cần Python có gói `bpy` (Blender 5), `numpy`, `scipy`, `Pillow`; đặt `NGUON` là nơi chứa vật liệu tải về, `TAM` là thư mục nháp. Thứ tự: `tai_nguon.py`, `lang.py`, `lat_mat.py`, `nen.py`, `la.py`, `nuong.py`, `goi_lang.py`, `goi_van.py`, `nui.py`, `lua.py`; rồi `dan.py`, `goi_dan.py`, `mat_na.py`, `goi_mn.py`, `chup_mat.py`, `soi.py`, `goi_soi.py`, `do_vat.py`, `buc.py`, `cui.py`; cuối cùng là `do_vat.py goi`.
 
 ## Nguồn miễn phí đã dùng
 

@@ -25,8 +25,8 @@ const TU_GUI = new Set(['truyen', 'che', 'soi', 'qua', 'me', 'nen', 'yeu']);
 const NHO_AN = 'ma-soi-an-chat';
 const XAU = new Set(['can', 'giet', 'xe', 'doc', 'ban', 'xu', 'phieu', 'bom', 'me', 'dau', 'nem', 'phi']);
 export class BanChoi {
-  constructor({ gui, noi, roi, dien, san, am, chu, moSo, tua, mic }) {
-    Object.assign(this, { gui, guiNoi: noi, roi, dien, san, am, chu, moSo, tua, mic, x: null, lay: [], kieu: null, tin: [], nh: new Map(), bong: new Map(), kinMat: false }); this.g = $('#van'); this.nhan_ = $('#nhan'); this._dung(); dien.ui = this._uiDien(); san.nghe.push(() => this._dat());
+  constructor({ gui, noi, roi, dien, san, am, chu, moSo, mic }) {
+    Object.assign(this, { gui, guiNoi: noi, roi, dien, san, am, chu, moSo, mic, x: null, lay: [], kieu: null, tin: [], nh: new Map(), bong: new Map(), kinMat: false }); this.g = $('#van'); this.nhan_ = $('#nhan'); this._dung(); dien.ui = this._uiDien(); san.nghe.push(() => this._dat());
   }
   _dung() {
     this.g.innerHTML = `<div class="dau" role="timer"><span class="gio"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><circle class="chay" cx="18" cy="18" r="16" stroke-dasharray="100.500"/></svg><i></i></span><span><b></b><small></small></span><span class="giay"></span></div><button class="vai" type="button"></button><div class="the-bai" aria-label="Các vai trong trận"></div><div class="day-mat"></div><div class="viec" role="group" hidden></div><section class="chat bang" aria-label="Trò chuyện"><div class="dau-chat"><div class="khung" role="tablist"></div><button type="button" class="thu-chat" aria-label="Ẩn chat" title="Ẩn chat">${hinh('thu')}</button></div>${Object.keys(KHUNG).map((k) => `<ol data-k="${k}" role="tabpanel" aria-live="polite" hidden></ol>`).join('')}<form class="go"><input maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Lời muốn nói"><button type="button" class="mic" aria-label="Nói bằng giọng" title="Bật mic" hidden>${hinh('mic')}</button><button type="submit" aria-label="Gửi">${hinh('gui')}</button></form></section><button type="button" class="mo-chat" aria-label="Mở chat" title="Mở chat">${hinh('chat')}<i hidden></i></button>`;

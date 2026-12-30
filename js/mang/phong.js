@@ -30,7 +30,7 @@ class Phong {
   daDung(mat) { return this.ds.some((q) => q.id !== this.id && q.mat === mat); }
   get mic() { return this.duong?.ten !== 'trang'; }
   /** Chép lời mời: trang riêng thì chép cả đường dẫn, trong Claude thì chép mã. */
-  async chep() { const l = this.duong.ten === 'trang' ? this.ma : `${location.origin}${location.pathname}#phong=${this.ma}`; let ok = false; try { await navigator.clipboard.writeText(l); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = l; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } t.remove(); } this.app.chu.thongBao(ok ? (this.duong.ten === 'trang' ? `Đã chép mã ${this.ma}` : 'Đã chép link mời, gửi cho bạn bè nhé') : `Mã phòng là ${this.ma}`, 2600); }
+  async chep() { const l = this.duong.ten === 'trang' ? this.ma : `${location.origin}${location.pathname}#phong=${this.ma}`; if (this.duong.ten !== 'trang' && navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ title: 'Ma Sói', text: `Vào làng chơi Ma Sói với mình nhé, phòng ${this.ma}`, url: l }); return; } catch (e) { if (e?.name === 'AbortError') return; } let ok = false; try { await navigator.clipboard.writeText(l); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = l; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } t.remove(); } this.app.chu.thongBao(ok ? (this.duong.ten === 'trang' ? `Đã chép mã ${this.ma}` : 'Đã chép link mời, gửi cho bạn bè nhé') : `Mã phòng là ${this.ma}`, 2600); }
   _nghi() { this.song = false; this.dungNhip?.(); this.dungNhip = null; }
   _chay(ms) { this.dungNhip = nhipNen(() => { if (this.song) try { this._nhip(gio()); } catch (e) { console.error(e); } }, ms); }
 }
@@ -40,13 +40,11 @@ class Phong {
 class VanChu {
   constructor(p, o, luu) { this.p = p; this.toc = 1; this.t0 = gio(); if (luu) { const s = luu.s; s.sb += 1000; this.g0 = luu.gio + Math.min(Math.max(0, luu.qua || 0), Math.max(0, s.het - luu.gio - 6000)); this.b = new Ban({ van: new Van({ s }) }); this.b.now = this.g0; } else { this.g0 = 1000; this.b = new Ban(o); this.b.batDau(this.gio); } this.g = this.b.g; }
   get gio() { return this.g0 + (gio() - this.t0) * this.toc; }
-  datToc(k) { this.g0 = this.gio; this.t0 = gio(); this.toc = k; }
   nhip() { this.b.nhip(this.gio); }
   xem(tu) { return chuyenXem(this.g.xem(this.p.id, tu), this.gio, this.toc); }
   _xong(ok) { setTimeout(this.p.app.nhip, 0); this.p._dongBo(gio()); return ok; }
   lam(a) { return this._xong(this.b.lam(this.p.id, a)); }
   noi(k, c) { return this._xong(this.b.noi(this.p.id, k, c)); }
-  get mayHet() { return !this.p.ds.some((q) => !q.chu && q.noi && this.g.ng(q.id)); }
   dong() {}
 }
 export class PhongChu extends Phong {
@@ -108,7 +106,7 @@ export class PhongChu extends Phong {
 // ───────── khách
 /** Ván do máy chủ phòng giữ; ở đây chỉ có phần mình được thấy. */
 class VanXa {
-  constructor(p, w) { Object.assign(this, { p, w, v: 0, x: null, moc: new Map([[0, {}]]), bien: [], lech: null, toc: 1, mayHet: false, cho: [], s: 0, lucGui: -1e9 }); }
+  constructor(p, w) { Object.assign(this, { p, w, v: 0, x: null, moc: new Map([[0, {}]]), bien: [], lech: null, toc: 1, cho: [], s: 0, lucGui: -1e9 }); }
   get gio() { return gio() + (this.lech ?? 0); }
   /** Nhận một gói; trả về false nếu thiếu bản nền để ghép. */
   nhan(u) {

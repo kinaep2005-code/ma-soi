@@ -19,8 +19,6 @@ void main(){ vec3 N=normalize(vN),N0=N,V=normalize(uMat.xyz-vP); if(dot(N,V)<-.2
   else if(vM==35){ float g=.80+.2*sin(uMat.w*6.3+vP.x*3.)*sin(uMat.w*4.1+vP.z*2.); vec3 e=vC*uMauDen.rgb*uTrang.w*g*2.1*(.55+.75*pow(max(dot(N,V),0.),1.2)); al=vC*.45; ph=e; r=.6; }
   else { al=vC*.25; r=.9; }
   vec3 L; float bl,bh; vec3 E=nuong(vS,vP,N0,N,L,bl,bh); vec3 c=al*E/PI*(1.-kim)*1.9;
-  // than hồng trong đống củi
-  float gr=length(vP.xz); if(gr<.75&&vP.y<.75){ float n=texture(uNh,vP.xz*1.7+vec2(vP.y*.9,uMat.w*.012)).r*texture(uNh,vP.zy*2.3-vec2(uMat.w*.02,0.)).g; ph+=vec3(1.,.20,.028)*uLua.w*smoothstep(.75,.12,gr)*smoothstep(.17,.42,n)*7.; }
   float fv=fre(dot(N,V)); vec3 F=mix(vec3(f0),al,kim)+(1.-f0)*fv*.35*(1.-r); float d2=dot(uLua.xyz-vP,uLua.xyz-vP); vec3 s=uMauLua.rgb*(uLua.w*vS.x*1.5*bl*xaLua(d2+.3)*ggx(N,V,L,max(r,.2)));
   s+=(uTrang.rgb*vS.y*vS.y*1.2+uNgay.rgb*vS.w*vS.w*.9)*ggx(N,V,uHuong.xyz,max(r,.24))*bh*1.4; vec3 R=reflect(-V,N); s+=mix(uDat.rgb,uTroi.rgb,smoothstep(-.3,.6,R.y))*.30*(1.-r*.7)*(kim>.5?2.2:1.)*(.3+.7*vS.y);
   o=vec4(tong(suong(c+s*F+ph,vP)),1.); }`;
@@ -34,7 +32,7 @@ void main(){ vec3 N=normalize(vN),N0=N,V=normalize(uMat.xyz-vP); vec2 p=vP.xz,u=
   vec3 g=vec3(p/2.,0.),d=vec3(p/2.6+.13*n2,1.),c=vec3(p/1.9,2.); vec3 A=texture(uVM,g).rgb,B=texture(uVM,d).rgb,C=texture(uVM,c).rgb,a=texture(uVP2,g).rgb,b=texture(uVP2,d).rgb,e=texture(uVP2,c).rgb;
   float wg=smoothstep(.35,.65,m.r+(1.-a.z-.5)*.25),wc=smoothstep(.30,.62,m.g+(n-.5)*.5)*(1.-wg*.92); vec3 al=mix(B*(.72+.5*n2),A*(.80+.35*n2),wg),ph=mix(b,a,wg); al=mix(al,C*vec3(.80,.92,.62)*(.75+.5*n),wc); ph=mix(ph,e,wc);
   float reu=smoothstep(.25,.75,m.b+(n-.5)*.55); al=mix(al,al*vec3(.50,.66,.30)+vec3(.006,.014,.004),reu*.75); al*=mix(1.,.62,m.a*.4);
-  float am=clamp(uTroi.w*(.45+.8*smoothstep(.42,.70,n2+.35*reu)),0.,1.); float vung=smoothstep(.66,.80,n2*.75+n*.35+uTroi.w*.10-(ph.z-.5)*.2)*wg*step(.05,uTroi.w); al*=1.-.42*am; float r=mix(ph.z,ph.z*.50+.06,am); r=mix(r,.06,vung);
+  float am=clamp(uTroi.w*(.45+.8*smoothstep(.42,.70,n2+.35*reu)),0.,1.); float vung=smoothstep(.66,.80,n2*.75+n*.35+uTroi.w*.10-(ph.z-.5)*.2)*wg*step(.05,uTroi.w); al*=1.-.42*am; { float ho=length(p); if(ho<1.3) al*=mix(vec3(.20,.18,.17),vec3(1.),smoothstep(.44,1.10,ho+(texture(uNh,p*1.1).b-.5)*.55)); } /* muội than quanh đống lửa */ float r=mix(ph.z,ph.z*.50+.06,am); r=mix(r,.06,vung);
   N=apPhap(N0,vP,p,mix(ph.xy,vec2(.5),vung*.94),1.15); if(vung>.02){ vec2 w=vec2(texture(uNh,p*.9+uMat.w*.02).r-.5,texture(uNh,p*.9-uMat.w*.017+.5).g-.5)*.05*vung; N=normalize(N+vec3(w.x,0.,w.y)); }
   vec4 s=lm(u); vec3 L; float bl,bh; vec3 E=nuong(s,vP,N0,N,L,bl,bh); vec3 c0=al*E/PI*1.9; float d2=dot(uLua.xyz-vP,uLua.xyz-vP),fv=.035+.60*fre(dot(N,V))*(1.-r); float rr=clamp(r,.12,1.);
   // lửa soi trên gạch ướt: ngọn lửa là một vệt đứng chứ không phải một điểm
@@ -82,7 +80,7 @@ export const LUA_F = DAU + CHUNG + `
 in vec2 vU; in float vK; out vec4 o; uniform sampler2D uT; uniform vec4 uK2; uniform vec3 uMauL; // uK2: khung, mạnh, lật, dìm chân
 vec3 kh(float i,vec2 u){ i=mod(i,64.); vec2 c=vec2(mod(i,8.),floor(i/8.)); u=clamp(u,vec2(.012,.006),vec2(.988,.994)); return texture(uT,(c+vec2(u.x,1.-u.y))/8.).rgb; }
 void main(){ vec2 u=vU; if(uK2.z>.5) u.x=1.-u.x; float f=floor(uK2.x),g=fract(uK2.x); vec3 a=mix(kh(f,u),kh(f+1.,u),g); float L=max(a.r-.030,0.)*1.031,T=a.g; L=pow(L,1.22)*uK2.y*smoothstep(0.,uK2.w,vU.y+.004); 
-  vec3 c=vec3(1.,.15+.60*T,.006+.36*pow(T,2.6)); c=mix(c,c.bgr*vec3(.9,1.,1.1),0.)*uMauL; vec3 e=c*L*5.2; e=tong2(e); o=vec4(e,clamp(L*.55,0.,1.)); }`.replace('vec3 kh(', 'vec3 tong2(vec3 c){ c*=uNgay.w; float m=max(c.r,max(c.g,c.b)); vec3 h=c/(1.+.42*c); h=mix(h,vec3(m/(1.+.42*m)),.18*smoothstep(1.,7.,m)); return pow(clamp(h*.62,0.,1.),vec3(1./2.2)); }\nvec3 kh(');
+  float d=smoothstep(.04,.75,L); vec3 c=vec3(1.,.085+.60*T*mix(.52,1.,d),.004+.33*pow(T,2.8)*mix(.25,1.,d))*uMauL; /* chỗ lửa mỏng thì ngả đỏ cam, lõi mới vàng trắng */ vec3 e=c*L*5.2; e=tong2(e); o=vec4(e,clamp(L*.55,0.,1.)); }`.replace('vec3 kh(', 'vec3 tong2(vec3 c){ c*=uNgay.w; float m=max(c.r,max(c.g,c.b)); vec3 h=c/(1.+.42*c); h=mix(h,vec3(m/(1.+.42*m)),.18*smoothstep(1.,7.,m)); return pow(clamp(h*.62,0.,1.),vec3(1./2.2)); }\nvec3 kh(');
 export const QUANG_V = DAU + CHUNG + `
 layout(location=0) in vec4 aP; uniform vec4 uX,uY; out vec2 vU; out float vK; // aP: chỗ, cỡ
 void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vU=q; float r=aP.w; vK=.86+.14*sin(uMat.w*5.+aP.x*3.); vec3 p=aP.xyz+(uX.xyz*q.x+uY.xyz*q.y)*r+normalize(uMat.xyz-aP.xyz)*.25; gl_Position=uVP*vec4(p,1.); }`;
