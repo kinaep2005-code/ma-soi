@@ -33,39 +33,50 @@ class DuongTrang {
 // ───────── MQTT 3.1.1 vừa đủ dùng: nối, đăng ký một kênh, phát và nhận
 const MH = new TextEncoder(), ch = (t) => { const b = MH.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
 const goi = (loai, than) => { let n = than.length; const d = [loai]; do { let b = n % 128; n = Math.floor(n / 128); if (n) b |= 128; d.push(b); } while (n); const r = new Uint8Array(d.length + than.length); r.set(d); r.set(than, d.length); return r; };
-/** Một đường nối tới một máy chủ, đứt thì tự nối lại. nhan: nhận phần thân của gói. */
+const gio = () => performance.now();
+/** Một đường nối tới một máy chủ, đứt thì tự nối lại. nhan: nhận phần thân của gói; doi: báo khi nối được hoặc đứt. */
 class Ong {
-  constructor(url, kenh, nhan) { Object.assign(this, { url, kenh, nhan, dem: new Uint8Array(0), lan: 0, song: false, het: false }); }
+  constructor(url, kenh, nhan, doi) { Object.assign(this, { url, kenh, nhan, doi, dem: new Uint8Array(0), lan: 0, lai: Infinity, gui0: 0, luc0: 0, song: false, het: false }); }
   noi() {
-    return new Promise((ok, hong) => {
-      let w; try { w = this.w = new WebSocket(this.url, 'mqtt'); } catch (e) { hong(e); return; } w.binaryType = 'arraybuffer'; this.dem = new Uint8Array(0); const h = setTimeout(() => { hong(new Error('Máy chủ phòng chơi không trả lời.')); w.close(); }, 9000);
+    this.lai = Infinity; this.luc0 = gio(); return new Promise((ok, hong) => {
+      let w; try { w = this.w = new WebSocket(this.url, 'mqtt'); } catch (e) { this._hen(); hong(e); return; } w.binaryType = 'arraybuffer'; this.dem = new Uint8Array(0); const h = setTimeout(() => { hong(new Error('Máy chủ phòng chơi không trả lời.')); w.close(); }, 9000);
       w.onopen = () => w.send(goi(0x10, [...ch('MQTT'), 4, 2, 0, 60, ...ch('ms' + donNhan(9))]));
-      w.onmessage = (e) => { const m = new Uint8Array(e.data), t = new Uint8Array(this.dem.length + m.length); t.set(this.dem); t.set(m, this.dem.length); this.dem = t; this._tach((loai, p) => { if (loai === 2) { if (p[1]) { clearTimeout(h); hong(new Error('Máy chủ phòng chơi từ chối.')); w.close(); } else w.send(goi(0x82, [0, 1, ...ch(this.kenh), 0])); } else if (loai === 9) { clearTimeout(h); this.lan = 0; this.song = true; ok(this); } else if (loai === 3) { const n = (p[0] << 8) | p[1]; this.nhan(p.slice(2 + n)); } }); };
+      w.onmessage = (e) => { if (this.w !== w) return; this.gui0 = 0; const m = new Uint8Array(e.data), t = new Uint8Array(this.dem.length + m.length); t.set(this.dem); t.set(m, this.dem.length); this.dem = t; this._tach((loai, p) => { if (loai === 2) { if (p[1]) { clearTimeout(h); hong(new Error('Máy chủ phòng chơi từ chối.')); w.close(); } else w.send(goi(0x82, [0, 1, ...ch(this.kenh), 0])); } else if (loai === 9) { clearTimeout(h); this.lan = 0; this.song = true; ok(this); this.doi?.(); } else if (loai === 3) { const n = (p[0] << 8) | p[1]; this.nhan(p.slice(2 + n)); } }); };
       w.onerror = () => { clearTimeout(h); hong(new Error('Không nối được tới máy chủ phòng chơi. Bạn xem lại mạng nhé.')); };
-      w.onclose = () => { clearTimeout(h); if (this.w !== w) return; this.song = false; hong(new Error('Máy chủ phòng chơi ngắt kết nối.')); this._hen(); };
+      w.onclose = () => { clearTimeout(h); if (this.w !== w) return; this._tat(); hong(new Error('Máy chủ phòng chơi ngắt kết nối.')); this._hen(); };
     });
   }
-  _hen() { if (this.het || this.cho) return; this.cho = setTimeout(() => { this.cho = 0; if (!this.het) this.noi().catch(() => 0); }, Math.min(12000, 900 * 2 ** this.lan++)); }
+  _tat() { this.gui0 = 0; if (this.song) { this.song = false; this.doi?.(); } }
+  _hen() { if (!this.het) this.lai = gio() + Math.min(12000, 900 * 2 ** this.lan++); }
+  /** Tới hẹn thì nối lại; gửi đi mà chín giây không có gì dội về là đường đã chết dù trình duyệt chưa hay. */
+  nhip(t) { if (this.het) return; if (!this.song && t >= this.lai) this.noi().catch(() => 0); else if (this.song && this.gui0 && t - this.gui0 > 9000) this.lamMoi(); }
+  /** Bỏ đường cũ, nối lại ngay. */
+  lamMoi() { if (this.het) return; const w = this.w; this.w = null; this._tat(); this.lan = 0; try { w?.close(); } catch (e) { /* đã đóng */ } this.noi().catch(() => 0); }
   _tach(f) { for (;;) { const d = this.dem; if (d.length < 2) return; let n = 0, k = 1, i = 1, b; do { if (i >= d.length) return; b = d[i++]; n += (b & 127) * k; k *= 128; } while (b & 128 && i < 5); if (d.length < i + n) return; const p = d.slice(i, i + n), loai = d[0] >> 4; this.dem = d.slice(i + n); f(loai, p); } }
-  gui(b) { if (this.song && this.w?.readyState === 1) { this.w.send(b); return true; } return false; }
-  dong() { this.het = true; clearTimeout(this.cho); setTimeout(() => this.w?.close(), 300); }
+  gui(b) { if (this.song && this.w?.readyState === 1) { this.gui0 ||= gio(); this.w.send(b); return true; } return false; }
+  dong() { this.het = true; setTimeout(() => this.w?.close(), 300); }
 }
 class DuongMay {
-  constructor(ma, ds = MAY_CHU) { Object.assign(this, { ten: 'may', ma, toiDa: 7000, ds, cho: [], minh: donNhan(6), da: new Set(), ong: [] }); }
+  constructor(ma, ds = MAY_CHU) { Object.assign(this, { ten: 'may', ma, toiDa: 7000, ds, cho: [], minh: donNhan(6), da: new Set(), ong: [], lucNhip: gio(), lucThu: gio() }); }
   /** Xong ngay khi có một máy chủ nhận; những cái còn lại cứ nối tiếp phía sau. Hỏng hết mới báo lỗi. */
   async mo() {
-    const k = await khoaPhong(this.ma); this.khoa = k.khoa; this.dau = ch('ma-soi/' + k.kenh); this.ong = this.ds.map((u) => new Ong(u, 'ma-soi/' + k.kenh, (p) => this._nhan(p)));
-    try { await Promise.any(this.ong.map((o) => o.noi())); } catch (e) { throw e.errors?.[0] || e; }
-    this.hen = setInterval(() => this._day(), 60); this.nhip = setInterval(() => { for (const o of this.ong) o.gui(goi(0xc0, [])); }, 25000);
+    const k = await khoaPhong(this.ma); this.khoa = k.khoa; this.dau = ch('ma-soi/' + k.kenh); this.ong = this.ds.map((u) => new Ong(u, 'ma-soi/' + k.kenh, (p) => this._nhan(p), () => { if (this.soNoi) this._daNoi?.(); this.doi?.(); }));
+    this.hen = setInterval(() => this.nhip(), 300); const tinh = () => { if (!self.document?.hidden) this.tinh(); }; this.bo = [[self.document, 'visibilitychange'], [self, 'pageshow'], [self, 'online']].filter(([d]) => d?.addEventListener).map(([d, e]) => { d.addEventListener(e, tinh); return () => d.removeEventListener(e, tinh); });
+    await new Promise((ok, hong) => { this._daNoi = ok; let con = this.ong.length; for (const o of this.ong) o.noi().catch((e) => { if (!--con && !this.soNoi) hong(e); }); });
   }
   /** Số máy chủ đang nối được. */
   get soNoi() { return this.ong.filter((o) => o.song).length; }
+  /** Gọi đều tay, kể cả khi trang nằm sau: nhịp lấy từ thợ chạy nền của phòng nên trình duyệt không bóp lại. */
+  nhip() { const t = gio(), nghi = t - this.lucNhip; this.lucNhip = t; if (nghi > 4000) { for (const o of this.ong) if (t - o.luc0 > 1500) o.lamMoi(); return; } /* vừa ngủ dậy: đường cũ thường đã chết mà trình duyệt chưa hay */ if (t - this.lucThu > 20000) { this.lucThu = t; for (const o of this.ong) o.gui(goi(0xc0, [])); } for (const o of this.ong) o.nhip(t); if (this.cho.length) this._day(); }
+  /** Trang vừa hiện lại hoặc mạng vừa có lại. Điện thoại đóng băng trang khi chuyển sang ứng dụng khác, lúc về thì đường cũ thường đã chết: nối lại ngay, khỏi đợi tới hẹn. */
+  tinh() { this.nhip(); const t = gio(); for (const o of this.ong) if (!o.song && t - o.luc0 > 1500) o.lamMoi(); }
   /** Cùng một gói tới qua mấy đường: 12 byte đầu là số ngẫu nhiên riêng của gói, đã thấy rồi thì bỏ, khỏi mở khóa lại. */
   _moi(p) { const k = String.fromCharCode(...p.subarray(0, 12)); if (this.da.has(k)) return false; this.da.add(k); if (this.da.size > 900) for (const c of this.da) { this.da.delete(c); if (this.da.size <= 600) break; } return true; }
   async _nhan(p) { if (p.length < 29 || !this._moi(p)) return; let L; try { L = await moKin(this.khoa, p); } catch (e) { return; } if (L?.t === this.minh || !Array.isArray(L?.l)) return; for (const o of L.l) if (o && typeof o === 'object') this.nghe?.(o); }
-  phat(o) { this.cho.push(o); if (this.cho.length > 200) this.cho.splice(0, 100); }
-  async _day() { if (!this.cho.length || !this.soNoi || this.ban) return; const L = []; let d = 0; while (this.cho.length && (!L.length || d < this.toiDa)) { const o = this.cho.shift(); d += JSON.stringify(o).length; L.push(o); } this.ban = true; try { const z = await goiKin(this.khoa, { t: this.minh, l: L }), k = this.dau, b = new Uint8Array(k.length + z.length); b.set(k); b.set(z, k.length); this._moi(z); const g = goi(0x30, b); for (const o of this.ong) o.gui(g); } finally { this.ban = false; } }
-  async dong() { clearInterval(this.hen); clearInterval(this.nhip); this.ban = false; await this._day().catch(() => 0); for (const o of this.ong) o.dong(); }
+  /** Gom vài gói gần nhau vào một lần gửi. Trang nằm sau thì gửi luôn, vì hẹn giờ ở đó bị bóp tới cả phút. */
+  phat(o) { this.cho.push(o); const n = this.soNoi ? 200 : 40; if (this.cho.length > n) this.cho.splice(0, this.cho.length - n); if (this.sap) return; this.sap = true; const f = () => { this.sap = false; this._day(); }; if (self.document?.hidden) queueMicrotask(f); else setTimeout(f, 45); }
+  async _day() { if (!this.cho.length || !this.soNoi || this.ban) return; const L = []; let d = 0; while (this.cho.length && (!L.length || d < this.toiDa)) { const o = this.cho.shift(); d += JSON.stringify(o).length; L.push(o); } this.ban = true; try { const z = await goiKin(this.khoa, { t: this.minh, l: L }), k = this.dau, b = new Uint8Array(k.length + z.length); b.set(k); b.set(z, k.length); this._moi(z); const g = goi(0x30, b); for (const o of this.ong) o.gui(g); } finally { this.ban = false; } if (this.cho.length) await this._day(); }
+  async dong() { clearInterval(this.hen); for (const f of this.bo || []) f(); this.ban = false; await this._day().catch(() => 0); for (const o of this.ong) o.dong(); }
 }
 class DuongTab {
   constructor(ma) { this.ten = 'tab'; this.ma = ma; this.toiDa = 3000; }

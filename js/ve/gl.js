@@ -1,4 +1,5 @@
 // Vài hàm nhỏ quanh WebGL2: tạo khung vẽ, dịch shader, nạp ảnh, ma trận.
+import { bungTho, coBung } from '../bung.js';
 export function taoGl(cv) {
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: !!self.GIU_KHUNG, stencil: false, powerPreference: 'high-performance' });
   if (!gl) return null;
@@ -72,7 +73,7 @@ async function tuChu(s) {
 /** Tệp lưới .json: { d: base64 của deflate-raw(u32 độ dài mô tả, mô tả JSON, các mảng) }. Trả về { mt, m: { tên: mảng } }. */
 export async function docBin(url) {
   const r = await lay(url), z = await tuChu((await r.json()).d);
-  const b = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), mt = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), m = {}, L = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, f2: Uint16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array };
+  const b = coBung ? await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : bungTho(new Uint8Array(z)).buffer, n = new DataView(b).getUint32(0, true), mt = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), m = {}, L = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, f2: Uint16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array };
   for (const k in mt.mang) { const [o, c, t] = mt.mang[k]; m[k] = new L[t](b, 4 + n + o, c); }
   return { mt, m };
 }

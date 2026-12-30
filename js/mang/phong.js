@@ -17,12 +17,18 @@ async function giuGhe(id) { if (!self.navigator?.locks) return true; thaGhe(); f
 export function nhipNen(f, ms) { let w, h; try { w = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${ms})`], { type: 'text/javascript' }))); w.onmessage = f; w.onerror = () => { w = null; h ||= setInterval(f, ms); }; } catch (e) { h = setInterval(f, ms); } return () => { w?.terminate(); clearInterval(h); }; }
 const sachTen = (t) => String(t ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Khách';
 export const MAT_MANG = 9000;
+/** Nấc của người cầm phòng: nấc cao hơn thì được giữ phòng. Giữ hộ < chủ thật < đang có ván. */
+const GIU_HO = 1, CHU_THAT = 2, CO_VAN = 3, CUA_MINH = 'ma-soi-phong-cua-minh';
+/** Nhớ những phòng máy này đã tạo (trong một ngày): lỡ đóng trang rồi mở lại bằng link mời thì vẫn là chủ phòng. */
+const cuaMinh = { doc() { try { return (JSON.parse(localStorage.getItem(CUA_MINH)) || []).filter((x) => Date.now() - x[1] < 864e5); } catch (e) { return []; } }, co(ma) { return this.doc().some((x) => x[0] === ma); }, them(ma) { try { localStorage.setItem(CUA_MINH, J([[ma, Date.now()], ...this.doc().filter((x) => x[0] !== ma)].slice(0, 8))); } catch (e) { /* kho riêng tư */ } } };
 
 class Phong {
   constructor(app) { this.app = app; this.ds = []; this._kh = new Map(); this.manh = new Map(); this.ky = 0; this.song = true; this.chuoi = Promise.resolve(); this.nghePhu = null; }
   get toi() { return this.id; }
   /** Nối lớp này vào một đường truyền; gói tới được xử lý lần lượt. */
-  _gan(d) { this.duong = d; this.ma = d.ma; d.nghe = (o) => { if (this.song) this.chuoi = this.chuoi.then(() => this.song && this._nghe(o)).catch((e) => { if (self.SOI_MANG) console.warn('gói hỏng', o?.c, e); }); }; }
+  _gan(d) { this.duong = d; this.ma = d.ma; d.nghe = (o) => { if (this.song) this.chuoi = this.chuoi.then(() => this.song && this._nghe(o)).catch((e) => { if (self.SOI_MANG) console.warn('gói hỏng', o?.c, e); }); }; d.doi = () => { clearTimeout(this.hm); this.hm = setTimeout(() => this.song && this._mang(), d.soNoi === 0 ? 1600 : 0); }; this._mang(); }
+  /** Mất hẳn mạng thì báo, có lại thì thôi. */
+  _mang() { const m = this.duong.soNoi === 0; if (m === !!this.matMang) return; this.matMang = m; if (!this.app.dangChoi) this.app.menu.veLap(); else if (m) this.app.chu.thongBao('Mất mạng, đang nối lại…', 4000); }
   khoa(cong) { let k = this._kh.get(cong); if (!k) this._kh.set(cong, (k = khoaDoi(this.k.rieng, cong))); return k; }
   /** Gửi riêng cho một người; dài quá thì cắt khúc. Trả về các khúc để gửi lại y nguyên khi cần. */
   async rieng(c, id, cong, o, them = {}) { const z = sang64(await goiKin(await this.khoa(cong), o)), L = this.duong.toiDa - 260, n = Math.ceil(z.length / L), q = donNhan(5), K = n < 2 ? [{ c, i: id, z, ...them }] : [...Array(n).keys()].map((k) => ({ c, i: id, z: z.slice(k * L, (k + 1) * L), q: [q, k, n], ...them })); for (const g of K) this.duong.phat(g); return K; }
@@ -30,9 +36,9 @@ class Phong {
   daDung(mat) { return this.ds.some((q) => q.id !== this.id && q.mat === mat); }
   get mic() { return this.duong?.ten !== 'trang'; }
   /** Chép lời mời: trang riêng thì chép cả đường dẫn, trong Claude thì chép mã. */
-  async chep() { const l = this.duong.ten === 'trang' ? this.ma : `${location.origin}${location.pathname}#phong=${this.ma}`; if (this.duong.ten !== 'trang' && navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ title: 'Ma Sói', text: `Vào làng chơi Ma Sói với mình nhé, phòng ${this.ma}`, url: l }); return; } catch (e) { if (e?.name === 'AbortError') return; } let ok = false; try { await navigator.clipboard.writeText(l); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = l; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } t.remove(); } this.app.chu.thongBao(ok ? (this.duong.ten === 'trang' ? `Đã chép mã ${this.ma}` : 'Đã chép link mời, gửi cho bạn bè nhé') : `Mã phòng là ${this.ma}`, 2600); }
+  async chep() { const l = this.duong.ten === 'trang' ? this.ma : `${location.origin}${location.pathname}?phong=${this.ma}`; if (this.duong.ten !== 'trang' && navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ title: 'Ma Sói', text: `Vào làng chơi Ma Sói với mình nhé, phòng ${this.ma}`, url: l }); return; } catch (e) { if (e?.name === 'AbortError') return; } let ok = false; try { await navigator.clipboard.writeText(l); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = l; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } t.remove(); } this.app.chu.thongBao(ok ? (this.duong.ten === 'trang' ? `Đã chép mã ${this.ma}` : 'Đã chép link mời, gửi cho bạn bè nhé') : `Mã phòng là ${this.ma}`, 2600); }
   _nghi() { this.song = false; this.dungNhip?.(); this.dungNhip = null; }
-  _chay(ms) { this.dungNhip = nhipNen(() => { if (this.song) try { this._nhip(gio()); } catch (e) { console.error(e); } }, ms); }
+  _chay(ms) { this.dungNhip = nhipNen(() => { if (this.song) try { this.duong.nhip?.(); this._nhip(gio()); } catch (e) { console.error(e); } }, ms); }
 }
 
 // ───────── chủ phòng
@@ -49,7 +55,10 @@ class VanChu {
 }
 export class PhongChu extends Phong {
   constructor(app) { super(app); this.chu = true; this.soVan = 0; this.van = null; this.lucBao = -1e9; this.lucDp = -1e9; }
-  async mo() { this.k = await capKhoa(); this.id = donNhan(8); await giuGhe(this.id); this._gan(await moDuong()); const m = this.app.menu; this.ky = 1; this.ds = [{ id: this.id, ten: sachTen(m.tenDung), mat: m.mat, cong: this.k.cong, chu: true, noi: true }]; this._chay(200); this._bao(); this._giu(); }
+  async mo() { this.k = await capKhoa(); this.id = donNhan(8); await giuGhe(this.id); this._gan(await moDuong()); cuaMinh.them(this.ma); this._mot(CHU_THAT); }
+  _mot(ky) { const m = this.app.menu; this.ky = ky; this.ds = [{ id: this.id, ten: sachTen(m.tenDung), mat: m.mat, cong: this.k.cong, chu: true, noi: true }]; this._chay(200); this._bao(); this._giu(); }
+  /** Vào phòng mà không thấy ai cầm: mình cầm luôn, để ai bấm link cũng gặp nhau. ky: chủ thật quay lại thì cao hơn người giữ hộ. */
+  nhanPhong({ k, id, duong }, ky) { this.k = k; this.id = id; this._gan(duong); this._mot(ky); return this; }
   /** Cầm phòng thay người khác, hoặc cầm lại sau khi tải lại trang. luu: { ds, ky, soVan, n, bo, toc, van } */
   tiep({ k, id, duong, luu }) {
     this.k = k; this.id = id; this.ky = luu.ky + 1; this.soVan = luu.soVan || 0; const m = this.app.menu; Object.assign(m, { n: luu.n, bo: luu.bo, toc: luu.toc }); const t = gio();
@@ -95,11 +104,11 @@ export class PhongChu extends Phong {
   batDau() {
     const m = this.app.menu, L = this.ds.filter((q) => q.noi), dung = new Set(L.map((q) => CON.indexOf(q.mat))), ten = new Set(L.map((q) => q.ten.toLowerCase())), khac = [...GIAP.keys()].filter((i) => !dung.has(i)).sort((a, b) => ten.has(GIAP[a].ten.toLowerCase()) - ten.has(GIAP[b].ten.toLowerCase()) || Math.random() - 0.5).slice(0, Math.max(0, m.n - L.length));
     const nguoi = [...L.map((q) => ({ id: q.id, ten: q.ten, mat: CON.indexOf(q.mat), may: false })), ...khac.map((i) => ({ id: CON[i] + '_m', ten: ten.has(GIAP[i].ten.toLowerCase()) ? GIAP[i].ten + ' 2' : GIAP[i].ten, mat: i, may: true }))].sort(() => Math.random() - 0.5);
-    this.soVan++; for (const q of this.ds) { this._ghe(q); q.lam = 0; } this.chiaDp = null; this.dpDau = ''; this.van = new VanChu(this, { nguoi, bo: m.bo, tuy: { gio: TOC[m.toc] } }); this.app.vaoVan(this.van); this._bao(); this._dongBo(gio()); this._giu();
+    this.ky = Math.max(this.ky, CO_VAN); this.soVan++; for (const q of this.ds) { this._ghe(q); q.lam = 0; } this.chiaDp = null; this.dpDau = ''; this.van = new VanChu(this, { nguoi, bo: m.bo, tuy: { gio: TOC[m.toc] } }); this.app.vaoVan(this.van); this._bao(); this._dongBo(gio()); this._giu();
   }
   vanNua() { this.van = null; this.ds = this.ds.filter((q) => q.chu || (q.noi && !q.roi)); this._bao(); this._giu(); this.app.veSanh(); }
   /** Có người khác đã cầm phòng trong lúc máy này đứng hình: lùi xuống làm khách, giữ nguyên ghế. */
-  _nhuong(o) { const k = new PhongKhach(this.app, this.ma); Object.assign(k, { k: this.k, id: this.id, ds: this.ds, _kh: this._kh, daVao: !!this.van }); this._nghi(); k._gan(this.duong); if (this.app.phong === this) this.app.phong = k; if (this.van && this.app.dangChoi) { k.van = new VanXa(k, o.w); this.app.van = k.van; } k._chay(280); k._giu(); k._nghe(o); }
+  _nhuong(o) { const k = new PhongKhach(this.app, this.ma); Object.assign(k, { k: this.k, id: this.id, ds: this.ds, _kh: this._kh, daVao: !!this.van }); this._nghi(); k._gan(this.duong); if (this.app.phong === this) this.app.phong = k; if (this.van && this.app.dangChoi) { k.van = new VanXa(k, o.w); k.lucVan = gio(); this.app.van = k.van; } k._chay(280); k._giu(); k._nghe(o); }
   async roi() { if (!this.song) return; const co = this._ke().length; kho.xoa(); if (this.van && co) { await hanGio(this._duPhong(gio(), true), 800); const g = this.dpGoi; for (let k = 0; k < 10 && g && g.ke.dp !== g.n; k++) await new Promise((r) => setTimeout(r, 130)); } if (!this.song) return; for (let k = 0; k < 3; k++) { this.duong.phat({ c: 'r', i: this.id, h: 1 }); await new Promise((r) => setTimeout(r, 110)); } this._nghi(); thaGhe(); this.duong.dong(); }
 }
 
@@ -122,9 +131,13 @@ class VanXa {
 }
 export class PhongKhach extends Phong {
   constructor(app, ma) { super(app); this.chu = false; this.ma = suaMa(ma); this.phien = donNhan(5); this.van = null; this.daVao = false; this.lucP = gio(); this.lucA = this.lucC = -1e9; }
-  async vao(han = 11000) {
-    const g = kho.lay(), cu = g?.ma === this.ma && (await giuGhe(g.id)) ? g : null; this.k = await capKhoa(cu?.k); this.id = cu?.id || donNhan(8); if (!cu) await giuGhe(this.id); this._gan(await vaoDuong(this.ma)); this._chay(280); this._chao();
-    try { await hanGio(new Promise((ok, hong) => { this.duocVao = ok; this.biTuChoi = hong; }), han, 'Không thấy phòng này. Bạn xem lại mã, hoặc nhờ chủ phòng mở lại trang nhé.'); } catch (e) { this._nghi(); this.duong.dong(); throw e; } this._giu();
+  /** Vào phòng theo mã. tuMo: chờ chừng này mà không ai trả lời thì tự cầm phòng. Trả về phòng để dùng tiếp: chính nó, hoặc phòng mình vừa cầm. */
+  async vao(han = 11000, tuMo = 0) {
+    const g = kho.lay(), cu = g?.ma === this.ma && (await giuGhe(g.id)) ? g : null; this.k = await capKhoa(cu?.k); this.id = cu?.id || donNhan(8); if (!cu) await giuGhe(this.id); const chu = tuMo && cuaMinh.co(this.ma), cho = new Promise((ok, hong) => { this.duocVao = ok; this.biTuChoi = hong; }); cho.catch(() => 0); this._gan(await vaoDuong(this.ma)); this._chay(280); this._chao();
+    try {
+      if (tuMo) { const t0 = gio(), het = chu ? 2200 : tuMo + Math.random() * 1200; while (gio() - t0 < het && !(this.hid && (!chu || this.ky >= CHU_THAT))) await Promise.race([cho, new Promise((r) => setTimeout(r, 120))]); if (!this.hid || (chu && this.ky < CHU_THAT)) { this._nghi(); return new PhongChu(this.app).nhanPhong(this, chu ? CHU_THAT : GIU_HO); } }
+      await hanGio(cho, han, 'Phòng này chưa trả lời. Bạn thử lại nhé.');
+    } catch (e) { this._nghi(); this.duong.dong(); throw e; } this._giu(); return this;
   }
   _giu() { this.lucGiu = gio(); kho.ghi({ ma: this.ma, id: this.id, k: { jwk: this.k.jwk, cong: this.k.cong }, chu: false }); }
   _chao() { this.lucC = gio(); const m = this.app.menu; this.duong.phat({ c: 'c', i: this.id, k: this.k.cong, t: sachTen(m.tenDung), m: m.mat }); }
@@ -145,6 +158,7 @@ export class PhongKhach extends Phong {
   }
   _nhip(t) {
     if (t - this.lucA > 2100) this._a(); if (!this.hid && t - this.lucC > 900) this._chao(); if (this.van?.cho.length && t - this.van.lucGui > 800) this.van._gui(); if (t - (this.lucGiu || 0) > 8000 && this.hid) this._giu(); if (document.hidden && this.van) this.app.nhip();
+    if (this.van && !this.van.x && this.lucVan && t - this.lucVan > 7000) { this.van = null; this.lucVan = 0; this.app.veSanh(); } // phòng đang có ván khác, không có ghế của mình: về sảnh chờ ván sau
     if (this.hid && (this.keNgay || t - this.lucP > MAT_MANG)) this._keNhiem(t); else if (this.hid && this.van && t - this.lucP > 5200 && !this.bao) { this.bao = true; this.app.chu.thongBao('Đang nối lại với chủ phòng…', 4000); } else if (t - this.lucP < 3000) this.bao = false;
   }
   /** Chủ phòng mất hút: người đứng kế trong danh sách cầm phòng, những người khác trao chìa mở bản lưu. */
@@ -158,7 +172,7 @@ export class PhongKhach extends Phong {
 }
 /** Tải lại trang giữa chừng: vào lại đúng ghế cũ, hoặc cầm lại phòng của mình. */
 export async function phongCu(app) {
-  const g = kho.lay(); if (!g?.ma || Date.now() - g.luc > 15 * 60e3 || !(await giuGhe(g.id))) return null; const p = new PhongKhach(app, g.ma); try { await p.vao(g.chu ? 4500 : 9000); return p; } catch (e) { if (!g.chu || !g.luu) { kho.xoa(); throw e; } }
+  const g = kho.lay(); if (!g?.ma || Date.now() - g.luc > 15 * 60e3 || !(await giuGhe(g.id))) return null; const p = new PhongKhach(app, g.ma); try { return await p.vao(g.chu ? 4500 : 9000, g.chu ? 0 : 5500); } catch (e) { if (!g.chu || !g.luu) { kho.xoa(); throw e; } }
   const k = await capKhoa(g.k), duong = await vaoDuong(g.ma), luu = g.luu; if (luu.van) luu.van.qua = Date.now() - g.luc; const c = new PhongChu(app); c.tiep({ k, id: g.id, duong, luu }); return c;
 }
-export { kho };
+export { kho, cuaMinh };

@@ -22,6 +22,8 @@ Rồi mở http://127.0.0.1:8080/. Đưa lên GitHub Pages hay máy chủ tĩnh 
 2. Bạn bè mở link, gõ tên rồi bấm **Vào**. Ai không có link thì bấm **Vào phòng** và gõ mã 5 ký tự.
 3. Đủ mặt thì chủ phòng bấm **Chia bài**. Ghế trống có máy ngồi thay, tối đa 12 người.
 
+Link chính là phòng: người tạo phòng đang ở ứng dụng khác hay đã lỡ đóng trang thì bạn bè vẫn vào được và gặp nhau, ai tới trước giữ phòng hộ. Chủ phòng quay lại trang, hoặc mở lại đúng link đó, là cầm lại phòng. Đang ở trong phòng thì địa chỉ trên thanh trình duyệt cũng là link mời.
+
 Ảnh hiện ra khi dán link vào Zalo hay Messenger là `assets/anh-moi.jpg`, tên và câu giới thiệu nằm ở các thẻ `og:` trong `index.html`. Đổi địa chỉ trang thì sửa luôn địa chỉ trong các thẻ đó.
 
 ## Góc nhìn
@@ -76,12 +78,13 @@ Trưởng Làng do cả làng bầu, phiếu tính 1,5 và được ngồi trên
 | `js/ve/` | vẽ bằng WebGL2, không dùng thư viện ngoài; `dien.js` là đạo diễn, biến chuyện trong ván thành cảnh |
 | `js/gd/` | màn mở đầu, sảnh, bàn chơi, sổ vai |
 | `js/am/` | âm thanh tổng hợp, không có tệp tiếng nào |
+| `js/bung.js` | giải nén bằng tay cho trình duyệt cũ không có sẵn |
 | `dung-hinh-3d/` | mã Blender dựng làng, người, mặt nạ, sói, đồ vật, nướng ánh sáng |
 | `cong-cu/` | máy chủ thử và các bài kiểm tra |
 
 ## Phòng chơi chung
 
-Máy của chủ phòng giữ ván và gửi cho từng người đúng phần họ được biết, khóa riêng bằng khóa của người đó. Chủ phòng rời đi thì người kế tiếp cầm ván; ai mất mạng thì máy chơi hộ, quay lại là lấy lại ghế.
+Máy của chủ phòng giữ ván và gửi cho từng người đúng phần họ được biết, khóa riêng bằng khóa của người đó. Chủ phòng rời đi thì người kế tiếp cầm ván; ai mất mạng thì máy chơi hộ, quay lại là lấy lại ghế. Điện thoại đóng băng trang khi chuyển sang ứng dụng khác, nên trang vừa hiện lại là nối mới ngay; trong lúc ở phòng hay đang chơi thì màn hình được giữ sáng.
 
 - Mở trong Claude: đi qua khả năng `room` của trang, chỉ người đã đăng nhập và được mời mới vào được. Ở đây chưa bật mic.
 - Đặt ở web riêng: đi qua ba máy chủ MQTT công cộng (EMQX, HiveMQ, Eclipse) cùng một lúc, mọi gói đều mã hóa trước khi rời máy. Gói gửi đi khắp nơi rồi bỏ bản trùng, nên một hai máy chủ hỏng giữa ván thì phòng vẫn sống, cái nào sống lại thì tự nối lại. Đây là máy chủ dùng thử chung của họ, chỉ hợp để chơi vui; mở cho đông người thì nên thay bằng máy chủ của mình.
@@ -106,10 +109,14 @@ node cong-cu/kt-nhip.mjs
 ```
 
 ```bash
+node cong-cu/kt-bung.mjs
+```
+
+```bash
 node cong-cu/kt-duong.mjs
 ```
 
-`kt-duong.mjs` dựng mấy máy chủ trung chuyển nhỏ ngay trên máy rồi cho chúng chết và sống lại giữa chừng; thêm `THAT=1` ở trước để thử với máy chủ thật. `kt-moi.cjs` mở hai trình duyệt, bấm đúng cảnh rủ bạn bằng link từ đầu tới lúc chủ phòng thoát.
+`kt-duong.mjs` dựng mấy máy chủ trung chuyển nhỏ ngay trên máy rồi cho chúng chết và sống lại giữa chừng; thêm `THAT=1` ở trước để thử với máy chủ thật. `kt-moi.cjs` mở hai trình duyệt, bấm đúng cảnh rủ bạn bằng link từ đầu tới lúc chủ phòng thoát; thêm `VANG=1` thì chủ phòng đóng trang ngay sau khi gửi link.
 
 `kt-trang.cjs` mở trang thật rồi tự chơi trọn ván với đủ 24 vai. Hai bài mở trình duyệt cần gói `playwright` và một máy chủ tệp đang chạy.
 
