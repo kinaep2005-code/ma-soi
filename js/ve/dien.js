@@ -72,7 +72,13 @@ export class Dien {
   /** Người này nói: bong bóng, cử động, máy quay lia tới nếu đang rảnh. */
   noi(e) {
     const n = this.ng(e.id), dai = kep(0.9 + e.chu.length * 0.055, 1.3, 6.5); this.dangNoi = { id: e.id, t: this.san.tg }; if (e.kenh === 'lang' || this._thuc() || this._hon()) this.ui.bong?.(e.id, e.chu, dai * 1000 + 1400, e.kenh); if (!n) return; if (n.song || this.x.to === e.id) { n.noi(dai, /!|\?/.test(e.chu) ? 1 : 0); const nh = this.x.nguoi.find((q) => e.id !== q.id && e.chu.includes(q.ten)); if (nh && e.kenh === 'lang') { const q = this.ng(nh.id); if (q?.song) { n.nhin(q.matDau()); if (Math.random() < 0.5) n.lam('chi', Math.min(2.2, dai), { dich: q.matDau() }); q._doiNhin = 2.5; q.nhin(n.matDau()); } } this.am?.giong(e.id, dai, n.con); }
-    const nay = performance.now(); if (this.tuDong && !this.dangChay && !this._soi && ['banluan', 'bautruong', 'bophieu'].includes(this.x.buoc) && !this.san.may.dangKeo && this.san.may.giuKeo < 0 && nay - (this.gocT || 0) > 3600 && e.id !== this.x.toi) { const xen = this.x.buoc === 'banluan' ? 0.72 : 0.25; if (Math.random() < xen) { this.may(this.gCan(e.id), 1500, 'can'); this._anMinh(); clearTimeout(this._ve); this._ve = setTimeout(() => { if (this.san.may.ten === 'can' && !this.dangChay) this.veToan(1900); }, dai * 1000 + 1600); } }
+    this._ngoTo(e.id, dai);
+  }
+  /** Có tiếng người thật nói qua mic: mặt nạ nhúc nhích theo giọng, máy quay ghé lại nhìn. */
+  giong(id, muc) { const n = this.ng(id), t = performance.now(), g = (this._gi ||= {}); if (!n || !this.x) return; const c = (g[id] ||= { dau: t, cuoi: 0 }); if (t - c.cuoi > 1500) c.dau = t; c.cuoi = t; if (n.song && !(n.noiTu < n.noiTo - 0.3)) n.noi(0.75, muc > 0.7 ? 1 : 0); this.ui.dangNoi?.(id); if (t - c.dau > 1100 && t - c.dau < 1500) this._ngoTo(id, 2.6, 1); }
+  /** Lúc họp làng, máy quay ghé vào người đang nói. */
+  _ngoTo(id, dai, ti) {
+    const nay = performance.now(); if (this.tuDong && !this.dangChay && !this._soi && ['banluan', 'bautruong', 'bophieu'].includes(this.x.buoc) && !this.san.may.dangKeo && this.san.may.giuKeo < 0 && nay - (this.gocT || 0) > 3600 && id !== this.x.toi) { const xen = ti ?? (this.x.buoc === 'banluan' ? 0.72 : 0.25); if (Math.random() < xen) { this.may(this.gCan(id), 1500, 'can'); this._anMinh(); clearTimeout(this._ve); this._ve = setTimeout(() => { if (this.san.may.ten === 'can' && !this.dangChay) this.veToan(1900); }, dai * 1000 + 1600); } }
   }
   /** Đánh dấu người đang được nhắm. */
   chon(ids, mau = 0) { for (const n of this.dan.ng) { const c = ids.includes(n.id); if (c || n._chon) { n._chon = c; n.trangThai.sangMau = mau; this._dan(n, 'sang', c ? 1 : 0, 0.25, true); } } }
