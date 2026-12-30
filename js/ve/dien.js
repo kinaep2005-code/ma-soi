@@ -5,12 +5,16 @@ import { VAI, laBay } from '../luat/vai.js';
 const NGON = { lang: [0.10, 0.75, 7], soi: [1.35, 0.20, 0.35], rieng: [0.75, 0.22, 6], thuong: [1, 1, 1] }, LUA = { lang: [0.16, 0.42, 1], soi: [1, 0.10, 0.04], rieng: [0.62, 0.14, 1], thuong: [1, 0.42, 0.12] };
 const HANG = ['thứ nhất', 'thứ hai', 'thứ ba', 'thứ tư', 'thứ năm', 'thứ sáu', 'thứ bảy', 'thứ tám', 'thứ chín', 'thứ mười'];
 export const CHET = { soi: 'bị sói cắn chết', soitrang: 'bị xé xác', dao: 'bị đâm chết trong đêm', doc: 'trúng độc mà chết', lua: 'cháy rụi trong lửa', phi: 'trúng phi tiêu độc', tim: 'chết theo người mình yêu', sung: 'trúng đạn', dao0: 'đảo chính hỏng, chết theo', bom: 'nổ tung cùng quả bom', xu: 'bị cả làng xử' };
+const BO = Symbol('bỏ cảnh');
 export class Dien {
-  constructor(san, am, ui) { Object.assign(this, { san, am, ui, hang: [], dangChay: false, x: null, sb: 0, buoc: '', mo: new Map(), rieng: {}, tuDong: true, goc: 'toan', gapLuc: 1, noiCuoi: 0, dauGio: 0 }); san.nghe.push((dt, t) => this._nhip(dt, t)); }
+  constructor(san, am, ui) { Object.assign(this, { san, am, ui, luot: 0, hang: [], dangChay: false, x: null, sb: 0, buoc: '', mo: new Map(), rieng: {}, tuDong: true, goc: 'toan', gapLuc: 1, noiCuoi: 0, dauGio: 0 }); san.nghe.push((dt, t) => this._nhip(dt, t)); }
   get dan() { return this.san.dan; }
   ng(id) { return this.dan.tim(id); }
   ten(id) { return this.x?.nguoi.find((n) => n.id === id)?.ten || 'Ai đó'; }
-  cho(ms) { return new Promise((r) => setTimeout(r, document.hidden ? 0 : ms * this.gapLuc)); }
+  /** Nghỉ giữa cảnh. Nếu trong lúc nghỉ người chơi đã rời ván hay vào ván khác thì cảnh dở dang dừng luôn tại đây. */
+  cho(ms) { const l = this.luot; return new Promise((r, h) => setTimeout(() => (l === this.luot ? r() : h(BO)), document.hidden ? 0 : ms * this.gapLuc)); }
+  /** Bỏ mọi cảnh đang diễn và đang chờ. */
+  thoiDien() { this.luot++; this.hang = []; this.dangChay = false; }
   // ───────── góc máy
   get R() { return this.dan.vien; }
   gToan(cao = 0, gan = 1, lech = 0) { const R = this.R; return (t, tl) => { const can = Math.max(R * 2 + 1.15, 5.8) * gan, f = tl > 1.1 ? 42 : 46, kh = Math.tan((f * Math.PI) / 360), D = Math.max((can / 2) / (kh * tl) + R * 0.30, R + 2.9 * gan), e = (tl > 1.35 ? 0.235 : tl > 0.95 ? 0.40 : 0.62) + cao, a = lech + 0.07 * Math.sin(t * 0.11), y = 0.45; return { mat: [Math.sin(a) * D * Math.cos(e), y + D * Math.sin(e), Math.cos(a) * D * Math.cos(e)], toi: [0, y + (tl > 1.35 ? 0.34 : 0.06), tl > 1.35 ? -0.5 : 0], fov: f }; }; }
@@ -23,7 +27,7 @@ export class Dien {
   /** Ngồi tại chỗ thì giấu thân mình khỏi máy quay. */
   _anMinh() { const m = this.ng(this.x?.toi); if (m && !this.mo.has(m.id)) m.trangThai.giau = this.goc === 'ghe' && this.san.may.ten === 'toan'; }
   // ───────── vào ván
-  vao(x) { this.x = x; const i = Math.max(0, x.nguoi.findIndex((n) => n.id === x.toi)); this.dan.xep(x.nguoi.map((n) => ({ id: n.id, mat: n.mat })), i); for (const n of this.dan.ng) { Object.assign(n, { an: false, song: true, ngu: 0, soi: 0, cui: 0, toi: n.id === x.toi }); n.viec = []; Object.assign(n.trangThai, { sang: 0, mo: 0, xam: 0, chay: 0, mnRoi: null, mnMo: 0 }); n.nhin([0, 0.7, 0]); } this.don(); this.sb = 0; this.buoc = ''; this.hang = []; for (const n of x.nguoi) if (!n.song) this._thanhMo(n.id, true); this.veToan(0); }
+  vao(x) { this.thoiDien(); this.x = x; const i = Math.max(0, x.nguoi.findIndex((n) => n.id === x.toi)); this.dan.xep(x.nguoi.map((n) => ({ id: n.id, mat: n.mat })), i); for (const n of this.dan.ng) { Object.assign(n, { an: false, song: true, ngu: 0, soi: 0, cui: 0, toi: n.id === x.toi }); n.viec = []; Object.assign(n.trangThai, { sang: 0, mo: 0, xam: 0, chay: 0, mnRoi: null, mnMo: 0 }); n.nhin([0, 0.7, 0]); } this.don(); this.sb = 0; this.buoc = ''; this.hang = []; for (const n of x.nguoi) if (!n.song) this._thanhMo(n.id, true); this.veToan(0); }
   don() { this.mo.clear(); for (const k in this.rieng) this._bo(k); this.san.do.ds.length = 0; this.san.do.lua.length = 0; this.san.do.dai.length = 0; this.san.do.cau.length = 0; for (const t of this.san.soi.thu) t.an = true; this.san.soi.thu.length = 0; Object.assign(this.san.G, { mu: 0, mi: 0, do: 0, xam: 0, mauLua: null, mauNgon: [1, 1, 1], lua: 1, bongCao: 1 }); }
   _them(k, o) { this._bo(k); return (this.rieng[k] = this.san.do.them(o)); }
   _bo(k) { const x = this.rieng[k]; if (x) { this.san.do.bo(x); delete this.rieng[k]; } }
@@ -32,7 +36,7 @@ export class Dien {
     const dau = !this.x || this.x.nguoi.length !== x.nguoi.length; this.x = x; if (dau) this.vao(x); const moi = x.bien.filter((e) => e.i > this.sb); this.sb = Math.max(this.sb, x.sb); if (x.buoc + x.moc !== this.buoc) { const cu = this.buoc; this.buoc = x.buoc + x.moc; this._buocMoi(x, cu); }
     for (const e of moi) { const f = NGAY[e.k]; if (f) f.call(this, e); else if (CANH[e.k]) this.hang.push(e); } this.gapLuc = this.hang.length > 6 ? 0.35 : this.hang.length > 3 ? 0.65 : 1; if (!this.dangChay) this._chay();
   }
-  async _chay() { this.dangChay = true; while (this.hang.length) { const e = this.hang.shift(); try { await CANH[e.k].call(this, e); } catch (l) { console.error('cảnh', e.k, l); } } this.dangChay = false; this._xongCanh?.(); }
+  async _chay() { const l = this.luot; this.dangChay = true; while (this.hang.length) { const e = this.hang.shift(); try { await CANH[e.k].call(this, e); } catch (q) { if (q !== BO) console.error('cảnh', e.k, q); } if (l !== this.luot) return; } this.dangChay = false; this._xongCanh?.(); }
   _thuc() { const x = this.x; if (!x) return true; if (!x.dem) return true; if (!x.song) return true; return !!(x.viec?.length || (laBay(x.vai) && ['soi', 'dem2'].includes(x.buoc)) || (x.vai === 'tinhyeu' && x.buoc === 'tinhyeu')); }
   _bay() { return this.x.nguoi.filter((n) => n.song && n.vai && laBay(n.vai)).map((n) => n.id); }
   _hon() { return this.x && !this.x.song; }

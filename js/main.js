@@ -47,7 +47,7 @@ app.roiPhong = () => { const p = app.phong; app.phong = null; app.mic?.dung(); p
 /** Hết ván trong phòng: mọi người về lại phòng chờ, vẫn ngồi chung. */
 app.veSanh = () => { veNen(); app._xp = ''; app.menu.moLap('phong'); };
 function veMenu() { app.van?.dong?.(); app.roiPhong(); veNen(); app.menu.hien(true); }
-function veNen() { app.van = null; app.dangChoi = false; app.ban?.dong(); $('#ket').classList.remove('hien'); app.am.tich(false); app.am.dem(true); app.san.gio.sang('dem', 1500); app.san.toi('mi', 0, 0.6); app.san.toi('xam', 0, 0.6); xepMenu(); nhinMenu(0); veGoc(); }
+function veNen() { app.van = null; app.dangChoi = false; app.dien.thoiDien(); app.ban?.dong(); $('#ket').classList.remove('hien'); app.am.tich(false); app.am.dem(true); app.san.gio.sang('dem', 1500); app.san.toi('mi', 0, 0.6); app.san.toi('xam', 0, 0.6); xepMenu(); nhinMenu(0); veGoc(); }
 function taoBan() { if (app.ban) return app.ban; const b = (app.ban = new BanChoi({ gui: (a) => app.van?.lam(a), noi: (k, c) => app.van?.noi(k, c), dien: app.dien, san: app.san, am: app.am, chu: app.chu })); b.layMic = () => app.mic; b.xongVan = (e) => hienKet(e); addEventListener('resize', () => app.dangChoi && b._che()); return b; }
 /** Vào bàn: x là phần nhìn thấy đầu tiên. */
 app.vaoVan = (van, giua = false) => { app.van = van; app.dangChoi = true; app.menu.hien(false); app.menu.lap.classList.remove('hien'); app.menu.cm.classList.remove('hien'); $('#ket').classList.remove('hien'); veGoc(); const b = taoBan(), x = van.xem(0); app.dien.x = null; b.mo(x); app.dien.vao(x); app.dien.ui = b._uiDien(); if (giua) { b.ke(x); b.x = null; app.dien.sb = x.sb; } app.nhip(); };
