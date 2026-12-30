@@ -1,13 +1,14 @@
 // Đường nối phòng chơi khi trang đặt ở web riêng: dựng vài máy chủ MQTT nhỏ ngay trên máy rồi cho chúng chết, sống lại, chặn bớt người.
-// node cong-cu/kt-duong.mjs ; thử với máy chủ thật: THAT=1 node cong-cu/kt-duong.mjs
+// node cong-cu/kt-duong.mjs ; thử với máy chủ thật: THAT=1 node cong-cu/kt-duong.mjs ; với máy chủ của mình: MAY=wss://a/mqtt,wss://b/mqtt node cong-cu/kt-duong.mjs
 import { MayChu } from './may-chu-mqtt.mjs';
 globalThis.self = globalThis; globalThis.location = { search: '', origin: '', pathname: '/' };
 const { moDuong, vaoDuong, MAY_CHU, taoMa } = await import('../js/mang/duong.js');
 let sai = 0; const dung = (t, d, n = '') => { if (!d) { sai++; console.log('  SAI', t, n); } else console.log('  được', t, n); }, ngu = (ms) => new Promise((r) => setTimeout(r, ms)), cho = async (f, ms = 4000) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await ngu(15); } return false; };
 const nghe = (d) => { const L = []; d.nghe = (o) => L.push(o.so); return L; };
-if (process.env.THAT) { // thử từng máy chủ thật rồi thử cả ba cùng lúc
-  for (const u of MAY_CHU) { self.MAY_CHU_THU = [u]; const t = Date.now(); try { const a = await moDuong(), b = await vaoDuong(a.ma), L = nghe(b), M = nghe(a); for (let i = 0; i < 20; i++) { a.phat({ so: i }); await ngu(40); } b.phat({ so: 99 }); await cho(() => L.length >= 20 && M.length, 6000); dung(`${new URL(u).host}`, L.length === 20 && M[0] === 99, `mở ${Date.now() - t} ms, nhận ${L.length}/20`); await a.dong(); await b.dong(); } catch (e) { dung(new URL(u).host, false, e.message); } }
-  self.MAY_CHU_THU = null; await ngu(500); process.exit(sai ? 1 : 0);
+if (process.env.THAT || process.env.MAY) { // từng máy chủ một, rồi tất cả cùng lúc; gói to nhất trong ván chừng 3 KB, thử tới 6 KB
+  const DS = process.env.MAY ? process.env.MAY.split(',') : MAY_CHU, to = 'x'.repeat(6000);
+  for (const U of [...DS.map((u) => [u]), DS]) { self.MAY_CHU_THU = U; const ten = U.length > 1 ? 'cùng lúc ' + U.length + ' máy chủ' : new URL(U[0]).host, t = Date.now(); try { const a = await moDuong(), b = await vaoDuong(a.ma), mo = Date.now() - t; await cho(() => a.soNoi === U.length && b.soNoi === U.length, 9000); const L = nghe(b), M = nghe(a), t1 = Date.now(); let toi = 0; for (let i = 0; i < 20; i++) { a.phat({ so: i }); await ngu(40); } b.phat({ so: 99 }); const nh = b.nghe; b.nghe = (o) => { if (o.to) toi = o.to.length; else nh(o); }; a.phat({ to }); await cho(() => L.length >= 20 && M.length && toi, 8000); dung(ten, L.join() === [...Array(20).keys()].join() && M[0] === 99 && toi === 6000, `mở ${mo} ms, nối ${a.soNoi}/${U.length}, nhận ${L.length}/20, gói to ${toi} byte`); void t1; await a.dong(); await b.dong(); await ngu(400); } catch (e) { dung(ten, false, e.message); } }
+  self.MAY_CHU_THU = null; process.exit(sai ? 1 : 0);
 }
 const P = 9310 + (process.pid % 300) * 4, M = [0, 1, 2].map((i) => new MayChu(P + i)); for (const m of M) await m.bat(); const U = M.map((m) => m.url); self.MAY_CHU_THU = U;
 { const ma = new Set(Array.from({ length: 4000 }, taoMa)); dung('mã phòng năm ký tự, không chữ dễ nhầm', [...ma].every((x) => /^[A-HJKMNP-Z2-9]{5}$/.test(x)) && ma.size > 3990); }
