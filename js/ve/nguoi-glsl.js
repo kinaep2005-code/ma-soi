@@ -9,8 +9,8 @@ const QUANH = `vec4 quanh(vec3 P,float goc){ vec3 d=P-uLua.xyz; float r=max(leng
 `;
 export const DAN_V = DAU + CHUNG + XUONG + `
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aN; layout(location=2) in vec4 aB; layout(location=3) in vec4 aW; layout(location=4) in vec4 aX;
-out vec3 vP, vN, vG; out vec4 vX; out float vK; flat out int vL, vH;
-void main(){ int h=uLe>=0?uLe:gl_InstanceID; mat4 M=da(h,aB,aW); vec3 g=aP.xyz*1.2; vec4 p=M*vec4(g,1.); vP=p.xyz; vN=mat3(M)*aN.xyz; vG=g; vX=aX; vK=fract(aN.w<0.?aN.w*.498+1.:aN.w*.498); vL=int(aP.w*32767.+.5); vH=h; if(vL==4&&uKh[h].x<.4) p=vec4(0.,-50.,0.,1.); gl_Position=uVP*p; if(vL==1){ vec3 v=normalize(uMat.xyz-p.xyz); vec4 q=uVP*vec4(p.xyz+v*.042*smoothstep(-.05,.30,dot(normalize(vN),v)),1.); gl_Position.z=q.z/q.w*gl_Position.w; } }`; // áo choàng nhích về phía mắt vài phân, áo trong không lòi qua được
+out vec3 vP, vN, vG; out vec4 vX; out float vK, vD; flat out int vL, vH; // vD: phần thuộc cổ và đầu, để giấu đi khi nhìn bằng mắt của chính người này
+void main(){ int h=uLe>=0?uLe:gl_InstanceID; ivec4 bi=ivec4(aB*255.+.5); vD=dot(vec4(equal(bi,ivec4(4)))+vec4(equal(bi,ivec4(5))),aW); mat4 M=da(h,aB,aW); vec3 g=aP.xyz*1.2; vec4 p=M*vec4(g,1.); vP=p.xyz; vN=mat3(M)*aN.xyz; vG=g; vX=aX; vK=fract(aN.w<0.?aN.w*.498+1.:aN.w*.498); vL=int(aP.w*32767.+.5); vH=h; if(vL==4&&uKh[h].x<.4) p=vec4(0.,-50.,0.,1.); gl_Position=uVP*p; if(vL==1){ vec3 v=normalize(uMat.xyz-p.xyz); vec4 q=uVP*vec4(p.xyz+v*.042*smoothstep(-.05,.30,dot(normalize(vN),v)),1.); gl_Position.z=q.z/q.w*gl_Position.w; } }`; // áo choàng nhích về phía mắt vài phân, áo trong không lòi qua được
 export const DAN_BONG_V = DAU + CHUNG + XUONG + QUANH + `
 layout(location=0) in vec4 aP; layout(location=2) in vec4 aB; layout(location=3) in vec4 aW; uniform float uKieu;
 void main(){ int h=uLe>=0?uLe:gl_InstanceID; vec4 p=da(h,aB,aW)*vec4(aP.xyz*1.2,1.); gl_Position=uKieu>.5?quanh(p.xyz,uGoc[h]):uVPBong*p; }`;
@@ -21,19 +21,19 @@ vec3 sangDong(vec3 P,vec3 N,float ao,float bl,float bh,float quan,out vec3 Ll,ou
   vec3 e=El*(max((nl+quan)/(1.+quan),0.)*bl*mix(1.,ao,.35)+.045*ao)+Eh*max((nh+quan*.6)/(1.+quan*.6),0.)*mix(1.,ao,.4); float u=N.y*.5+.5; e+=mix(uDat.rgb,uTroi.rgb,u)*PI*mix(.55,.80,uMauDen.w)*ao+uMauLua.rgb*(uLua.w*.40*ao*(1.-u)/(1.+d2*.05)); return e; }
 `;
 export const DAN_F = DAU + CHUNG + `
-in vec3 vP, vN, vG; in vec4 vX; in float vK; flat in int vL, vH; out vec4 o; uniform sampler2DArray uVM, uVP2; uniform vec4 uMauA[14], uMauV[14], uTr[14], uKh[14]; // uMauA: màu áo choàng, w: kiểu viền; uMauV: màu viền, w: cháy; uTr: sáng viền chọn, mờ, xám, màu viền sáng
+in vec3 vP, vN, vG; in vec4 vX; in float vK, vD; flat in int vL, vH; out vec4 o; uniform int uMinh; uniform sampler2DArray uVM, uVP2; uniform vec4 uMauA[14], uMauV[14], uTr[14], uKh[14]; // uMauA: màu áo choàng, w: kiểu viền; uMauV: màu viền, w: cháy; uTr: sáng viền chọn, mờ, xám, màu viền sáng
 ` + SANG + SANG_DONG + `
 // thổ cẩm dệt tay: các dải hoa văn chạy theo mép áo, lấy từ ảnh dệt sẵn (tho-cam.js). x: dọc mép (mét, mỗi mét 16 nhịp), y: 0 ở mép ngoài
 uniform sampler2DArray uTc;
 vec3 thoCam(vec2 u,vec3 m,vec3 nen,float kieu,out float ong){ vec4 h=texture(uTc,vec3(u.x*16.,u.y*1.5,floor(kieu+.5))); float dai=min(1.,h.b*2.),t=max(0.,h.b*2.-1.); vec3 c=mix(mix(nen,m,h.r),vec3(.82,.74,.56),h.g); c=mix(c,mix(m,vec3(.85,.76,.55),t),dai); c*=.50+.72*h.a; ong=dai*.6+h.r*.5; return c; }
 // nếp gấp: vài lớp sóng lệch pha, uốn theo chiều dọc
 float nep(vec2 p,float h){ float w=.9*sin(p.y*2.3+p.x*.7+h)+.5*sin(p.y*5.1+1.7+h*2.); float a=.5+.5*sin(p.x*5.3+w+h*3.),b=.5+.5*sin(p.x*9.7-w*1.3+2.1+sin(p.y*3.1+h)),c=.5+.5*sin(p.x*17.3+w*1.9+h*5.); return a*a*.46+b*b*.34+c*.20; }
-void main(){ vec3 N=normalize(vN),V=normalize(uMat.xyz-vP); bool mt=dot(N,V)>0.; if(!mt) N=-N; float ao=vK; vec3 al; float r=.86,f0=.035,sh=0.,quan=.12; vec4 A=uMauA[vH],B=uMauV[vH],T=uTr[vH]; vec3 ph=vec3(0.);
+void main(){ if(vH==uMinh&&(vL==1||vD>.10||distance(vP,uMat.xyz)<.16)) discard; vec3 N=normalize(vN),V=normalize(uMat.xyz-vP); bool mt=dot(N,V)>0.; if(!mt) N=-N; float ao=vK; vec3 al; float r=.86,f0=.035,sh=0.,quan=.12; vec4 A=uMauA[vH],B=uMauV[vH],T=uTr[vH]; vec3 ph=vec3(0.);
   if(vL<2){ vec2 uv=vec2(atan(vG.x,-vG.z)*.42+vG.x*.9,vG.y*1.35+vG.z*.35); vec3 m=texture(uVP2,vec3(uv*2.6,14.)).rgb; float so=texture(uVM,vec3(uv*2.6,14.)).g; float vai=texture(uNh,uv*1.3+float(vH)*.17).r; vec3 mau=vL==1?A.rgb:mix(A.rgb*.20+vec3(.030,.018,.011),vec3(.050,.030,.019),.55);
     al=mau*(.55+.70*so)*(.76+.42*vai); float mep=vX.x*.20; float rv=vL==1?.052:.038; bool vien=mep<rv&&vX.z<.98; float ong; if(vien&&mt){ vec3 c=thoCam(vec2(vX.y*10.*(vL==1?2.:1.),mep/rv*.66),B.rgb,vL==1?A.rgb*.26:vec3(.05,.028,.018),vL==1?A.w:1.,ong); al=mix(al,c*(.55+.7*so),.96); r=mix(.86,.55,ong*.6); }
     if(!mt){ al=mix(al*.42,vec3(.10,.055,.03),.35); ao*=.72; } // nếp vải: tỏa từ lòng ra đầu gối ở vạt ngồi, chảy dọc ở áo choàng
     vec2 q0=vG.xz-vec2(0.,.10); float ga=atan(q0.x,q0.y),ra=length(q0); vec2 nu=vL==0?mix(vec2(vG.x*1.7+vG.z*.4,vG.y*.8),vec2(ga*.95,ra*1.5),smoothstep(.44,.30,vG.y)):vec2(atan(vG.x,-vG.z)*1.15,vG.y*.85); float ne=nep(nu,float(vH)*1.37),cn=vL==0?.021:.012;
-    { vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,N),r2=cross(N,dx); float de=dot(dx,r1); vec3 gr=(dFdx(ne)*r1+dFdy(ne)*r2)*sign(de)*cn; N=normalize(abs(de)*N-gr*clamp(1.6-length(fwidth(nu))*9.,0.,1.)); } al*=.74+.40*ne; ao*=.72+.36*ne; ao=min(ao,1.);
+    { vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,N),r2=cross(N,dx); vec2 nx=dFdx(nu),ny=dFdy(nu); float de=dot(dx,r1),mo=clamp(1.6-length(abs(nx)+abs(ny))*9.,0.,1.),hs=float(vH)*1.37; if(mo>0.){ vec3 gr=((nep(nu+nx,hs)-ne)*r1+(nep(nu+ny,hs)-ne)*r2)*sign(de)*cn; N=normalize(abs(de)*N-gr*mo); } } /* độ dốc nếp vải tính riêng cho từng điểm ảnh, lấy đạo hàm theo ô 2x2 thì vải bị răng cưa */ al*=.74+.40*ne; ao*=.72+.36*ne; ao=min(ao,1.);
     N=apPhap(N,vP,uv*2.6,m.xy,.75); sh=.30; quan=.22; float nep=smoothstep(.9,.35,ao); al*=1.-.28*nep; }
   else if(vL==2){ al=pow(vX.rgb,vec3(2.2))*vec3(1.05,.92,.80)*.86; float g=texture(uNh,vG.xz*9.+vG.y*7.).r; al*=.86+.28*g; r=.50; f0=.030; quan=.30; vec4 kh=uKh[vH]; if(kh.x>.01){ float lg=texture(uNh,vG.xy*vec2(14.,5.)+vG.z*8.).g; vec3 cl=kh.y>1.5?vec3(.50,.50,.52):kh.y>.5?vec3(.022,.020,.022):vec3(.17,.155,.15); al=mix(al,cl*(.45+1.1*lg),kh.x); r=mix(r,.8,kh.x); } }
   else if(vL==4){ al=vec3(.05,.042,.036); r=.28; f0=.05; }

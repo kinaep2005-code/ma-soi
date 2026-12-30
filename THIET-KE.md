@@ -12,6 +12,16 @@ Tý (chuột), Sửu (trâu), Dần (cọp), Mão (mèo), Thìn (rồng), Tỵ (
 - Ban đêm mí mắt khép lại, chỉ nghe tiếng; tới lượt mình thì mở mắt.
 - Màn bắt đầu: một đốm than bay lên theo phần đã tải, nhóm thành lửa, ánh sáng lan ra lộ dần từng chiếc mặt nạ, máy quay lùi lên thấy cả sân đình, trăng, sói tru.
 
+## Góc nhìn thứ nhất
+- Người chơi nhìn từ chỗ ngồi của mình, thấy tay mình: hơ lửa khi rảnh, chỉ vào người mình bỏ phiếu, mọc lông và vuốt khi tới lượt sói, ôm bom, giương súng.
+- Không cắt cảnh, không phóng to: chuyện xảy ra ở đâu thì đầu ngoảnh sang đó rồi nhìn lại vào giữa. Riêng Tiên Tri soi thì khung nhìn khép lại một chút như đang chăm chú.
+- Đêm xuống thì ngước lên nhìn trời, gục đầu, mí mắt khép lại. Tới lượt mình thì mở mắt.
+- Mình chết cũng thấy từ bên trong: vuốt cào ngang mắt, gục xuống, nhắm mắt, rồi hồn bay lên thấy xác mình tan thành tro. Thợ Săn thì mở mắt lại, giương súng bắn xong mới lìa đời.
+- Người đã chết xem toàn cảnh, máy quay ghé vào ai đang nói.
+
+## Bục của Trưởng Làng
+Bầu xong thì một chiếc sập sơn son thếp vàng có lưng tựa đầu rồng trồi từ dưới sân lên, nâng người đó cao hơn cả làng. Người chơi chỉ ngoảnh sang xem rồi nhìn lại toàn vòng, không phóng to. Đổi chức thì bục cũ chìm xuống, bục mới trồi lên ở chỗ người kế nhiệm.
+
 ## Phe và vai (24)
 Làng: Dân Làng, Tiên Tri, Phù Thủy, Kẻ Độc Tài, Bảo Vệ, Người Dắt Chó, Thần Tình Yêu, Kẻ Sai Quạ, Thợ Săn, Thầy Gọi Hồn, Bà Đồng, Cô Bé Hé Mắt, Kẻ Đặt Bom, Kẻ Trộm.
 Sói: Ma Sói, Sói Đen, Sói Sương Mù, Sói Gây Mê.

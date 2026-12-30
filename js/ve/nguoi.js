@@ -10,6 +10,7 @@ export class Bo { // số đo chung của khung xương, đọc từ dan.json
 }
 const TAY_NGHI = { // dáng tay lúc rảnh, toạ độ bên trái; bên phải lật gương
   suoi: { p: [0.200, 0.470, 0.425], h: [-0.02, 0.02, 1], n: [-0.10, -0.96, 0.30], k: [0.42, 0.30, 0.05], c: [0.15, 0.18, 0.1] }, // hơ tay bên lửa
+  nhat: { p: [0.180, 0.575, 0.490], h: [-0.12, 0.66, 0.74], n: [-0.10, -0.70, 0.70], k: [0.42, 0.30, 0.05], c: [0.15, 0.18, 0.1] }, // như hơ tay, nhưng giơ cao hơn để tự mình nhìn thấy tay mình
   gac: { p: [0.255, 0.292, 0.335], h: [-0.35, -0.30, 0.88], n: [-0.1, -0.98, -0.2], k: [0.46, 0.30, 0.02], c: [0.35, 0.45, 0.25] }, // gác lên đùi
   dan: { p: [0.085, 0.262, 0.355], h: [-0.86, -0.12, 0.42], n: [-0.2, 0.55, -0.80], k: [0.44, 0.26, 0.02], c: [0.5, 0.6, 0.3] }, // đan vào nhau trước bụng
   thu: { p: [0.120, 0.420, 0.270], h: [-0.88, 0.30, 0.10], n: [0.02, -0.25, -0.95], k: [0.45, 0.30, 0.05], c: [0.75, 0.85, 0.6] }, // túm vạt áo
@@ -36,8 +37,8 @@ export class Nguoi {
     // thở, đung đưa, đổi thế ngồi
     const tho = Math.sin(t * this.nhipTho * (1 - 0.35 * ngu) + h), sau = 1 + 0.9 * ngu; cg(SO.nguc, -0.020 * tho * sau, 0, 0); cg(SO.lung, 0.008 * tho * sau); cg(SO.co, 0.012 * tho * sau); d[SO.vai] += 0.016 * tho * sau; d[SO.vai + 1] += 0.016 * tho * sau; const k = 1 - 0.6 * ngu; cg(SO.lung, 0.020 * song(t * 0.31, h) * k + 0.05 * this.dang[0], 0.030 * song(t * 0.23, h + 2), 0.030 * song(t * 0.19, h + 4) + 0.04 * this.dang[1]); cg(SO.dau, 0.022 * song(t * 0.47, h + 1) * k, 0.035 * song(t * 0.37, h + 5) * k, 0.035 * song(t * 0.29, h + 7) + 0.05 * this.dang[2]);
     // tay lúc rảnh
-    if ((this.doiT -= dt) < 0) { this.doiT = 7 + r() * 14; const K = ngu > 0.5 ? ['dan', 'gac'] : ['suoi', 'suoi', 'gac', 'dan', 'thu']; if (r() < 0.6) { const a = K[(r() * K.length) | 0]; this.nghiT = [a, a]; } else { const a = r() < 0.5 ? 0 : 1; this.nghiT[a] = K[(r() * K.length) | 0]; if (this.nghiT[1 - a] === 'dan') this.nghiT[1 - a] = 'gac'; } }
-    const T = [0, 1].map((b) => { const a = _t(TAY_NGHI[ngu > 0.5 && this.nghiT[b] === 'suoi' ? 'gac' : this.nghiT[b]]); if (this.nghiT[b] === 'suoi') { a[0] += 0.018 * song(t * 0.8, h + b * 3); a[1] += 0.020 * song(t * 0.7, h + 1 + b * 2) + 0.02 * tho * 0.3; a[2] += 0.020 * song(t * 0.6, h + 2 + b); a[13] += 0.10 * song(t * 1.3, h + b); a[12] += 0.08 * song(t * 1.7, h + b + 1); } else a[1] += 0.004 * tho; return doiBen(a, b); });
+    if ((this.doiT -= dt) < 0) { this.doiT = 7 + r() * 14; const K = ngu > 0.5 ? ['dan', 'gac'] : ['suoi', 'suoi', 'gac', 'dan', 'thu']; if (this.minhNhin && ngu < 0.5) this.nghiT = r() < 0.7 ? ['suoi', 'suoi'] : ['gac', 'gac']; else if (r() < 0.6) { const a = K[(r() * K.length) | 0]; this.nghiT = [a, a]; } else { const a = r() < 0.5 ? 0 : 1; this.nghiT[a] = K[(r() * K.length) | 0]; if (this.nghiT[1 - a] === 'dan') this.nghiT[1 - a] = 'gac'; } }
+    const T = [0, 1].map((b) => { const a = _t(TAY_NGHI[this.nghiT[b] !== 'suoi' ? this.nghiT[b] : ngu > 0.5 ? 'gac' : this.minhNhin ? 'nhat' : 'suoi']); if (this.nghiT[b] === 'suoi') { a[0] += 0.018 * song(t * 0.8, h + b * 3); a[1] += 0.020 * song(t * 0.7, h + 1 + b * 2) + 0.02 * tho * 0.3; a[2] += 0.020 * song(t * 0.6, h + 2 + b); a[13] += 0.10 * song(t * 1.3, h + b); a[12] += 0.08 * song(t * 1.7, h + b + 1); } else a[1] += 0.004 * tho; return doiBen(a, b); });
     const datTay = (b, D, w) => { const g = doiBen(_t(D), b); for (let i = 0; i < TAY; i++) T[b][i] += (g[i] - T[b][i]) * w; }, datThang = (b, g, w) => { for (let i = 0; i < TAY; i++) T[b][i] += (g[i] - T[b][i]) * w; };
     // nhìn: mắt đi trước, đầu theo sau, vai theo chút ít
     let ly = 0, lp = 0.10; if (this.tNhin && this.song) { const p = this.veRieng(this.tNhin), e = [0, 0.86, 0.12], dx = p[0] - e[0], dy = p[1] - e[1], dz = p[2] - e[2]; ly = kep(Math.atan2(dx, dz), -1.75, 1.75); lp = kep(-Math.atan2(dy, Math.hypot(dx, dz)), -0.7, 0.8); } const kn = 1 - ngu; ly *= kn; lp = lp * kn; cg(SO.dau, lp * 0.55, ly * 0.46, -ly * 0.05); cg(SO.co, lp * 0.25, ly * 0.22); cg(SO.nguc, 0, ly * 0.15); cg(SO.lung, 0, ly * 0.09, -ly * 0.03);
@@ -54,7 +55,7 @@ export class Nguoi {
     for (const b of [0, 1]) d.set(T[b], SO.tay[b]);
   }
   nhip(dt, dtDai = dt) {
-    dt = Math.min(dt, 0.05); this.tuoi += dt; this._dich(dt); const n = dt > 0.022 ? 2 : 1, e = dt / n, { x, v, d } = this;
+    dt = Math.min(dt, 0.05); this.tuoi += dt; this.cho[1] = this.cao || 0; this._dich(dt); const n = dt > 0.022 ? 2 : 1, e = dt / n, { x, v, d } = this;
     for (let k = 0; k < n; k++) for (let i = 0; i < NS; i++) { const w = HZ[i] * this.khi, a = w * w * (d[i] - x[i]) - 2 * DE[i] * w * v[i]; v[i] += a * e; x[i] += v[i] * e; }
     x[SO.mi] = kep(x[SO.mi], 0, 1); this._khung();
   }
@@ -85,12 +86,14 @@ export class Nguoi {
 // ───────── thư viện cử chỉ. w: độ vào thế 0..1; u: giây đã qua
 const huongTay = (me, v, b) => { const p = me.veRieng(v.dich || [0, 1, 0]), s = [b ? -0.2 : 0.2, 0.61, 0.06], h = V.chuan(V.tru(p, s)); return { h, s }; };
 const benGan = (me, v) => (v.ben ??= me.veRieng(v.dich || [0, 1, 0])[0] > 0 ? 0 : 1);
+/** Chỉ tay nhìn từ mắt mình: tay giơ lên ngang tầm nhìn, đầu ngón trỏ nhắm đúng vào người bị chỉ. */
+const chiNhat = (me, v, u, w, datThang) => { const b = benGan(me, v), g = b ? -1 : 1, p = me.veRieng(v.dich || [0, 1, 0]), a = kep(Math.atan2(p[0], p[2]), -1.9, 1.9), s = [g * 0.2, 0.61, 0.06], d = V.chuan([Math.sin(a) * 0.90 - g * 0.10 * Math.cos(a), 0.40, Math.cos(a) * 0.90 + g * 0.10 * Math.sin(a)]), D = V.cong(s, d, 0.47 + 0.02 * Math.sin(u * 7) * muot(0.3, 0.6, u) - 0.12 * (1 - muot(0, 0.22, u))), h = V.chuan(V.tru(p, D)), nn = V.chuan([-g * 0.55 * Math.cos(a), -0.80, g * 0.55 * Math.sin(a)]); datThang(b, [...D, ...h, ...V.chuan(V.cong(nn, h, -V.cham(nn, h))), g * 0.46 * Math.cos(a), 0.34, -g * 0.46 * Math.sin(a) + 0.04, -0.62, 0.95, 0.75], w); };
 export const CU_CHI = {
   gat: ({ cg, u, w, m }) => { cg(SO.dau, 0.20 * m * Math.sin(u * 9.5) * w + 0.06 * w); cg(SO.co, 0.05 * m * Math.sin(u * 9.5 - 0.4) * w); },
   lac: ({ cg, u, w, m }) => { cg(SO.dau, 0.03 * w, 0.30 * m * Math.sin(u * 9.0) * w, 0.04 * Math.sin(u * 9 + 1) * w); cg(SO.co, 0, 0.08 * m * Math.sin(u * 9 - 0.4) * w); },
   nhun: ({ d, cg, w, datTay }) => { d[SO.vai] += 0.26 * w; d[SO.vai + 1] += 0.26 * w; cg(SO.dau, 0.03 * w, 0, 0.16 * w); for (const b of [0, 1]) datTay(b, { p: [0.33, 0.50, 0.30], h: [0.62, 0.25, 0.74], n: [-0.15, 0.95, -0.25], k: [0.44, 0.26, -0.05], c: [-0.35, -0.2, -0.2] }, w); },
   // chỉ tay: vươn thẳng, ngón trỏ duỗi, người đổ theo
-  chi: ({ me, v, u, w, cg, datThang }) => { const b = benGan(me, v), { h, s } = huongTay(me, v, b), da = 0.44 + 0.03 * Math.sin(u * 7) * muot(0.3, 0.6, u), g = b ? -1 : 1, p = V.cong(s, h, da), nn = V.chuan([-g * 0.55, -0.80, 0]), z = V.cong(p, h, 0); const lui = 1 - muot(0, 0.22, u); datThang(b, [z[0] - h[0] * 0.10 * lui, z[1] + 0.05 * lui, z[2] - h[2] * 0.10 * lui, ...h, ...V.chuan(V.cong(nn, h, -V.cham(nn, h))), g * 0.44, 0.30, 0.06, -0.62, 0.95, 0.75], w); cg(SO.lung, 0.10 * w, 0.10 * h[0] * w); cg(SO.nguc, 0.07 * w, 0.26 * h[0] * w); },
+  chi: ({ me, v, u, w, cg, datThang }) => { if (me.minhNhin) return chiNhat(me, v, u, w, datThang); const b = benGan(me, v), { h, s } = huongTay(me, v, b), da = 0.44 + 0.03 * Math.sin(u * 7) * muot(0.3, 0.6, u), g = b ? -1 : 1, p = V.cong(s, h, da), nn = V.chuan([-g * 0.55, -0.80, 0]), z = V.cong(p, h, 0); const lui = 1 - muot(0, 0.22, u); datThang(b, [z[0] - h[0] * 0.10 * lui, z[1] + 0.05 * lui, z[2] - h[2] * 0.10 * lui, ...h, ...V.chuan(V.cong(nn, h, -V.cham(nn, h))), g * 0.44, 0.30, 0.06, -0.62, 0.95, 0.75], w); cg(SO.lung, 0.10 * w, 0.10 * h[0] * w); cg(SO.nguc, 0.07 * w, 0.26 * h[0] * w); },
   // giơ tay bỏ phiếu
   gio: ({ w, datTay, v, cg, u }) => { const b = v.ben ?? 1; datTay(b, { p: [0.27, 0.93 + 0.012 * Math.sin(u * 5), 0.16], h: [0.04, 1, 0.08], n: [-0.1, 0.05, 1], k: [0.50, 0.55, 0.10], c: [-0.5, -0.5, -0.2] }, w); cg(SO.nguc, -0.04 * w, 0, (b ? 1 : -1) * 0.07 * w); },
   nghi: ({ w, datTay, cg, v, u }) => { const b = v.ben ?? 1; datTay(b, { p: [0.075, 0.672 + 0.006 * Math.sin(u * 2.2), 0.300], h: [-0.35, 0.88, 0.05], n: [-0.45, 0.1, -0.88], k: [0.34, 0.24, 0.16], c: [0.18 + 0.12 * Math.sin(u * 3.1), 0.95, 0.5] }, w); datTay(1 - b, { p: [0.02, 0.41, 0.31], h: [-0.96, 0.05, 0.16], n: [0, -0.2, -0.96], k: [0.42, 0.24, 0.05], c: [0.4, 0.5, 0.3] }, w); cg(SO.dau, 0.10 * w, 0, (b ? 1 : -1) * -0.09 * w); },
@@ -114,7 +117,7 @@ export const CU_CHI = {
   vo: ({ w, datTay, u }) => { const g = Math.abs(Math.sin(u * 9)); for (const b of [0, 1]) datTay(b, { p: [0.03 + 0.10 * g, 0.57, 0.40], h: [-0.15, 0.55, 0.82], n: [-1, 0.05, 0], k: [0.46, 0.30, 0], c: [-0.5, -0.5, -0.1] }, w); },
   // gảy chòm lửa ra (người giữ chức trưởng làng, người gọi hồn...)
   dang: ({ w, datTay, u, cg }) => { for (const b of [0, 1]) datTay(b, { p: [0.36, 0.78 + 0.02 * Math.sin(u * 3 + b), 0.22], h: [0.35, 0.85, 0.40], n: [-0.25, 0.45, 0.85], k: [0.48, 0.36, -0.05], c: [-0.45, -0.35, -0.3] }, w); cg(SO.dau, -0.22 * w); cg(SO.nguc, -0.10 * w); },
-  om: ({ w, datTay, u, cg }) => { for (const b of [0, 1]) datTay(b, { p: [0.052, 0.455 + 0.008 * Math.sin(u * 19), 0.40], h: [-0.55, 0.25, 0.8], n: [-0.8, 0.35, -0.2], k: [0.46, 0.30, 0], c: [0.45, 0.5, 0.3] }, w); cg(SO.dau, 0.22 * w); cg(SO.lung, 0.05 * w); },
+  om: ({ me, w, datTay, u, cg }) => { const cao = me.minhNhin ? 0.19 : 0; for (const b of [0, 1]) datTay(b, { p: [0.052, 0.455 + cao + 0.008 * Math.sin(u * 19), 0.40 + cao * 0.45], h: [-0.55, 0.25, 0.8], n: [-0.8, 0.35, -0.2], k: [0.46, 0.30, 0], c: [0.45, 0.5, 0.3] }, w); cg(SO.dau, 0.22 * w); cg(SO.lung, 0.05 * w); },
   // gục xuống: nghiêng đổ sang bên rồi nằm yên
   nga: ({ d, cg, u, v, datTay, w }) => { const g = v.ben ? -1 : 1, r = Math.min(1, u / 0.75), e = r * r, n = u > 0.75 ? Math.exp(-(u - 0.75) * 6) * Math.cos((u - 0.75) * 15) * 0.05 : 0; d[SO.xoay + 2] += -g * (1.36 * e - n); d[SO.goc] += g * 0.30 * e; d[SO.goc + 1] += 0.045 * e; cg(SO.dau, 0.28 * e, 0, -g * 0.22 * e); cg(SO.lung, 0.16 * e, 0, -g * 0.10 * e); datTay(0, { p: [0.22, 0.42, 0.40], h: [0.1, -0.2, 1], n: [-0.3, -0.9, 0.2], k: [0.4, 0.25, 0.1], c: [0.35, 0.4, 0.2] }, e); datTay(1, { p: [0.20, 0.50, 0.36], h: [-0.2, 0.1, 1], n: [-0.3, -0.9, 0.2], k: [0.4, 0.3, 0.1], c: [0.35, 0.4, 0.2] }, e); d[SO.mi] = 1; },
 };

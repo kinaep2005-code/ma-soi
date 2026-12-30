@@ -1,6 +1,6 @@
 # Ma Sói
 
-Trò chơi Ma Sói 3D chạy thẳng trên trình duyệt, cho máy tính và điện thoại. Sân đình làng Việt trong đêm, mười hai người đeo mặt nạ con giáp ngồi quanh đống lửa, 24 vai theo luật Ma Sói kiểu mới. Chơi một mình với máy, hoặc mở phòng rồi gửi mã cho bạn bè.
+Trò chơi Ma Sói 3D chạy thẳng trên trình duyệt, cho máy tính và điện thoại. Sân đình làng Việt trong đêm, mười hai người đeo mặt nạ con giáp ngồi quanh đống lửa, 24 vai theo luật Ma Sói kiểu mới. Người chơi ngồi trong vòng và nhìn bằng mắt của chính mình. Chơi một mình với máy, hoặc mở phòng rồi gửi mã cho bạn bè.
 
 ## Mở trang
 
@@ -12,6 +12,15 @@ node cong-cu/may-chu.cjs 8080
 
 Rồi mở http://127.0.0.1:8080/. Đưa lên GitHub Pages hay máy chủ tĩnh nào cũng chạy nguyên như vậy. Phòng chơi chung và mic cần trang chạy bằng https.
 
+## Góc nhìn
+
+Vào ván là ngồi ngay tại chỗ của mình, thấy hai bàn tay mình và cả làng quanh đống lửa.
+
+- Kéo chuột, kéo ngón tay hoặc bấm phím mũi tên để ngó quanh. Có chuyện thì đầu tự ngoảnh sang rồi nhìn lại vào giữa; đang tự ngó chỗ khác thì những chuyện nhỏ không kéo về.
+- Người ngồi ngoài tầm mắt hiện thành mặt nạ ở hai mép màn hình, chạm vào là chọn họ và quay sang nhìn.
+- Nút máy ảnh ở góc trên đổi sang nhìn toàn cảnh, bấm lần nữa thì về lại mắt mình.
+- Chết thì mắt nhắm lại, hồn rời khỏi xác rồi bay lên xem tiếp cả ván.
+
 ## Các vai
 
 | Phe | Vai |
@@ -20,7 +29,7 @@ Rồi mở http://127.0.0.1:8080/. Đưa lên GitHub Pages hay máy chủ tĩnh 
 | Sói | Ma Sói, Sói Đen, Sói Sương Mù, Sói Gây Mê |
 | Chơi một mình | Sói Trắng, Sát Thủ, Kẻ Phóng Hỏa, Thiên Thần, Kẻ Thao Túng, Ninja |
 
-Trưởng Làng do cả làng bầu, phiếu tính 1,5. Luật từng vai nằm trong Sổ vai của trò chơi và ở `js/luat/vai.js`.
+Trưởng Làng do cả làng bầu, phiếu tính 1,5 và được ngồi trên bục sơn son thếp vàng. Luật từng vai nằm trong Sổ vai của trò chơi và ở `js/luat/vai.js`.
 
 ## Một ngày một đêm
 
@@ -39,6 +48,8 @@ Trưởng Làng do cả làng bầu, phiếu tính 1,5. Luật từng vai nằm 
 | Thời gian từng bước | `GIO` trong `js/luat/van.js`; ba mức Nhanh, Vừa, Lâu ở `js/mang/van-chung.js` |
 | Câu nói và tính nết của máy | `js/may/loi.js`, `js/may/giap.js`, `js/may/nao.js` |
 | Biểu tượng trên lá bài | `js/gd/bieu-tuong.js` |
+| Tầm mắt, độ rộng khung nhìn ở góc nhìn thứ nhất | `gMinh` trong `js/ve/dien.js` |
+| Cổ quay, cúi, ngửa được bao nhiêu | `QUAY`, `CUI`, `NGUA` trong `js/ve/may-quay.js` |
 | Máy chủ trung chuyển cho phòng chơi | `MAY_CHU` trong `js/mang/duong.js` |
 
 ## Cấu trúc
@@ -84,7 +95,7 @@ node cong-cu/kt-nhip.mjs
 
 ## Dựng lại phần 3D
 
-Mỗi tệp trong `dung-hinh-3d/` tự ghi việc của nó ở dòng đầu. Cần Python có gói `bpy` (Blender 5), `numpy`, `scipy`, `Pillow`; đặt `NGUON` là nơi chứa vật liệu tải về, `TAM` là thư mục nháp. Thứ tự: `tai_nguon.py`, `lang.py`, `lat_mat.py`, `nen.py`, `la.py`, `nuong.py`, `goi_lang.py`, `goi_van.py`, `nui.py`, `lua.py`; rồi `dan.py`, `goi_dan.py`, `mat_na.py`, `goi_mn.py`, `chup_mat.py`, `soi.py`, `goi_soi.py`, `do_vat.py`.
+Mỗi tệp trong `dung-hinh-3d/` tự ghi việc của nó ở dòng đầu. Cần Python có gói `bpy` (Blender 5), `numpy`, `scipy`, `Pillow`; đặt `NGUON` là nơi chứa vật liệu tải về, `TAM` là thư mục nháp. Thứ tự: `tai_nguon.py`, `lang.py`, `lat_mat.py`, `nen.py`, `la.py`, `nuong.py`, `goi_lang.py`, `goi_van.py`, `nui.py`, `lua.py`; rồi `dan.py`, `goi_dan.py`, `mat_na.py`, `goi_mn.py`, `chup_mat.py`, `soi.py`, `goi_soi.py`, `do_vat.py`, `buc.py`; cuối cùng là `do_vat.py goi`.
 
 ## Nguồn miễn phí đã dùng
 
