@@ -1,0 +1,85 @@
+# Ma Sói
+
+Trò chơi Ma Sói 3D chạy thẳng trên trình duyệt, cho máy tính và điện thoại. Sân đình làng Việt trong đêm, mười hai người đeo mặt nạ con giáp ngồi quanh đống lửa, 24 vai theo luật Ma Sói kiểu mới. Chơi một mình với máy, hoặc mở phòng rồi gửi mã cho bạn bè.
+
+## Mở trang
+
+Trang tĩnh, không cần cài hay đóng gói. Cần một máy chủ tệp vì trình duyệt không nạp mô-đun từ `file://`:
+
+```bash
+node cong-cu/may-chu.cjs 8080
+```
+
+Rồi mở http://127.0.0.1:8080/. Đưa lên GitHub Pages hay máy chủ tĩnh nào cũng chạy nguyên như vậy. Phòng chơi chung và mic cần trang chạy bằng https.
+
+## Các vai
+
+| Phe | Vai |
+|---|---|
+| Làng | Dân Làng, Tiên Tri, Phù Thủy, Kẻ Độc Tài, Bảo Vệ, Người Dắt Chó, Thần Tình Yêu, Kẻ Sai Quạ, Thợ Săn, Thầy Gọi Hồn, Bà Đồng, Cô Bé Hé Mắt, Kẻ Đặt Bom, Kẻ Trộm |
+| Sói | Ma Sói, Sói Đen, Sói Sương Mù, Sói Gây Mê |
+| Chơi một mình | Sói Trắng, Sát Thủ, Kẻ Phóng Hỏa, Thiên Thần, Kẻ Thao Túng, Ninja |
+
+Trưởng Làng do cả làng bầu, phiếu tính gấp đôi. Luật từng vai nằm trong Sổ vai của trò chơi và ở `js/luat/vai.js`.
+
+## Muốn đổi gì thì sửa ở đâu
+
+| Muốn đổi | Tệp |
+|---|---|
+| Tên, luật, bộ vai gợi ý theo số người | `js/luat/vai.js` |
+| Thời gian từng bước | `GIO` trong `js/luat/van.js`; ba mức Nhanh, Vừa, Lâu ở `js/mang/van-chung.js` |
+| Câu nói và tính nết của máy | `js/may/loi.js`, `js/may/giap.js`, `js/may/nao.js` |
+| Biểu tượng trên lá bài | `js/gd/bieu-tuong.js` |
+| Máy chủ trung chuyển cho phòng chơi | `MAY_CHU` trong `js/mang/duong.js` |
+
+## Cấu trúc
+
+| Thư mục | Việc |
+|---|---|
+| `js/luat/` | lõi luật: một ván là dữ liệu thuần, mỗi người chỉ được xem phần của mình qua `xem(id)` |
+| `js/may/` | máy chơi cùng: hiểu câu tiếng Việt, suy luận, nói chuyện; `ban.js` là chủ bàn |
+| `js/mang/` | phòng chơi chung: đường truyền, mã hóa, đổi chủ phòng, nói bằng giọng |
+| `js/ve/` | vẽ bằng WebGL2, không dùng thư viện ngoài; `dien.js` là đạo diễn, biến chuyện trong ván thành cảnh |
+| `js/gd/` | màn mở đầu, sảnh, bàn chơi, sổ vai |
+| `js/am/` | âm thanh tổng hợp, không có tệp tiếng nào |
+| `dung-hinh-3d/` | mã Blender dựng làng, người, mặt nạ, sói, đồ vật, nướng ánh sáng |
+| `cong-cu/` | máy chủ thử và các bài kiểm tra |
+
+## Phòng chơi chung
+
+Máy của chủ phòng giữ ván và gửi cho từng người đúng phần họ được biết, khóa riêng bằng khóa của người đó. Chủ phòng rời đi thì người kế tiếp cầm ván; ai mất mạng thì máy chơi hộ, quay lại là lấy lại ghế.
+
+- Mở trong Claude: đi qua khả năng `room` của trang, chỉ người đã đăng nhập và được mời mới vào được. Ở đây chưa bật mic.
+- Đặt ở web riêng: đi qua máy chủ MQTT công cộng của EMQX và HiveMQ, mọi gói đều mã hóa trước khi rời máy. Đây là máy chủ dùng thử chung của họ, chỉ hợp để chơi vui; mở cho đông người thì nên thay bằng máy chủ của mình.
+- Nói bằng giọng nối thẳng giữa các máy (WebRTC), nên những người cùng phòng có thể thấy địa chỉ mạng của nhau. Hai mạng quá kín có thể không nối được tiếng, khi đó vẫn chat chữ bình thường.
+
+## Kiểm tra
+
+```bash
+node cong-cu/kt-luat.mjs 300
+```
+
+```bash
+node cong-cu/kt-may.mjs 120
+```
+
+```bash
+node cong-cu/kt-mang.mjs
+```
+
+```bash
+node cong-cu/kt-nhip.mjs
+```
+
+`kt-trang.cjs` mở trang thật rồi tự chơi trọn ván với đủ 24 vai, cần gói `playwright` và một máy chủ tệp đang chạy.
+
+## Dựng lại phần 3D
+
+Mỗi tệp trong `dung-hinh-3d/` tự ghi việc của nó ở dòng đầu. Cần Python có gói `bpy` (Blender 5), `numpy`, `scipy`, `Pillow`; đặt `NGUON` là nơi chứa vật liệu tải về, `TAM` là thư mục nháp. Thứ tự: `tai_nguon.py`, `lang.py`, `lat_mat.py`, `nen.py`, `la.py`, `nuong.py`, `goi_lang.py`, `goi_van.py`, `nui.py`, `lua.py`; rồi `dan.py`, `goi_dan.py`, `mat_na.py`, `goi_mn.py`, `chup_mat.py`, `soi.py`, `goi_soi.py`, `do_vat.py`.
+
+## Nguồn miễn phí đã dùng
+
+- Vật liệu gạch, vữa, gỗ, rơm, đá, đất, cỏ: [Poly Haven](https://polyhaven.com), giấy phép CC0.
+- Dáng người gốc: khối cơ sở của [MakeHuman](http://www.makehumancommunity.org), CC0.
+- Phông chữ Be Vietnam Pro và Grenze Gotisch, giấy phép OFL, kèm trong `assets/phong/`.
+- Làng, mặt nạ, áo, sói, chó, quạ, đồ vật, lửa, biểu tượng vai và âm thanh do dự án này tự dựng. Trò chơi lấy cảm hứng từ thể loại Ma Sói, không dùng tên, hình hay âm thanh của trò chơi nào khác.
