@@ -11,10 +11,10 @@ export class TiengNoi {
   dung() { clearInterval(this.h); this.h = null; this.bat = false; for (const t of this.luong?.getTracks() || []) t.stop(); this.luong = null; for (const k of [...this.doi_.keys()]) this._cup(k); this.coMic.clear(); if (this.p) this.p.nghePhu = null; this.p = null; }
   /** Những ai được nghe mình lúc này. */
   nguoiNghe() {
-    const a = this.app, x = a.dangChoi ? a.ban?.x : null, L = this.p.ds.filter((q) => q.id !== this.p.id && q.noi).map((q) => q.id); if (!x) return new Set(L); const k = x.kenh?.[0], trong = new Map(x.nguoi.map((n) => [n.id, n])), loc = (f) => new Set(L.filter((i) => trong.has(i) && f(trong.get(i))));
+    const a = this.app, x = a.dangChoi ? a.ban?.x : null, L = this.p.ds.filter((q) => q.id !== this.p.id && q.noi).map((q) => q.id); if (!x) return new Set(L); const k = x.tieng, trong = new Map(x.nguoi.map((n) => [n.id, n])), loc = (f) => new Set(L.filter((i) => trong.has(i) && f(trong.get(i))));
     if (k === 'lang') return loc((n) => n.id !== x.me); if (k === 'soi') return loc((n) => n.song && n.vai && laBay(n.vai)); if (k === 'chet') return loc((n) => !n.song); if (k === 'yeu') return loc((n) => x.yeu?.includes(n.id)); return new Set();
   }
-  get duocNoi() { return !this.app.dangChoi || !!this.app.ban?.x?.kenh?.length; }
+  get duocNoi() { return !this.app.dangChoi || !!this.app.ban?.x?.tieng; }
   _nhip() {
     const p = this.p, t = gio(); if (!p) return; if (!p.song) { if (this.app.phong && this.app.phong !== p) this.gan(this.app.phong); else this.dung(); return; } if (t - this.lucBao > 3000) { this.lucBao = t; p.duong.phat({ c: 't', f: p.id, m: this.bat ? 1 : 0 }); }
     const co = new Set(p.ds.filter((q) => q.id !== p.id && q.noi).map((q) => q.id)), nghe = (this.nghe_ = this.nguoiNghe()), rap = this.bat ? this.luong?.getAudioTracks()[0] || null : null; for (const k of [...this.doi_.keys()]) if (!co.has(k)) this._cup(k);

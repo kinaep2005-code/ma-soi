@@ -20,13 +20,22 @@ Rồi mở http://127.0.0.1:8080/. Đưa lên GitHub Pages hay máy chủ tĩnh 
 | Sói | Ma Sói, Sói Đen, Sói Sương Mù, Sói Gây Mê |
 | Chơi một mình | Sói Trắng, Sát Thủ, Kẻ Phóng Hỏa, Thiên Thần, Kẻ Thao Túng, Ninja |
 
-Trưởng Làng do cả làng bầu, phiếu tính gấp đôi. Luật từng vai nằm trong Sổ vai của trò chơi và ở `js/luat/vai.js`.
+Trưởng Làng do cả làng bầu, phiếu tính 1,5. Luật từng vai nằm trong Sổ vai của trò chơi và ở `js/luat/vai.js`.
+
+## Một ngày một đêm
+
+- Đêm: từng vai được gọi dậy theo thứ tự, thẻ của vai đó nổi lên từ hàng thẻ ở dưới. Kẻ Trộm, Thần Tình Yêu, đôi tình nhân (ba lượt này chỉ có ở đêm đầu), Bảo Vệ, Tiên Tri, Thầy Gọi Hồn, Bà Đồng, Sói Gây Mê, bầy sói, Sói Đen, Sói Trắng, Sát Thủ, Kẻ Phóng Hỏa, Phù Thủy, Kẻ Đặt Bom, Kẻ Sai Quạ, Kẻ Độc Tài. Vai nào có trong bộ bài thì luôn được gọi, kể cả khi người giữ đã chết hay lá đó nằm dư, để không ai đoán ra.
+- Ngày: báo tin đêm qua, bầu Trưởng Làng nếu chưa có, rồi vừa bàn vừa bỏ phiếu. Đủ phiếu thì còn mười giây để đổi ý. Chạm vào đống lửa, hoặc chạm lại người đang chọn, là phiếu trắng.
+- Người chết không bị lộ vai cho tới khi hết ván, chính người đã chết cũng không thấy vai của ai.
+- Khung chat: Dân làng cho mọi người, Sói cho bầy sói, Tình nhân cho đôi được se duyên. Người đã chết và Thầy Gọi Hồn có thêm khung Cõi âm.
 
 ## Muốn đổi gì thì sửa ở đâu
 
 | Muốn đổi | Tệp |
 |---|---|
 | Tên, luật, bộ vai gợi ý theo số người | `js/luat/vai.js` |
+| Thứ tự gọi ban đêm | `THU_TU` trong `js/luat/van.js` |
+| Phiếu của Trưởng Làng, phiếu của con quạ | `PHIEU_TRUONG`, `PHIEU_QUA` trong `js/luat/van.js` |
 | Thời gian từng bước | `GIO` trong `js/luat/van.js`; ba mức Nhanh, Vừa, Lâu ở `js/mang/van-chung.js` |
 | Câu nói và tính nết của máy | `js/may/loi.js`, `js/may/giap.js`, `js/may/nao.js` |
 | Biểu tượng trên lá bài | `js/gd/bieu-tuong.js` |

@@ -8,7 +8,7 @@ Tý (chuột), Sửu (trâu), Dần (cọp), Mão (mèo), Thìn (rồng), Tỵ (
 
 ## Nét riêng về hình
 - Bóng của vòng người do lửa hắt lên tường nhà, mái đình; tới lượt sói thì bóng của kẻ là sói hóa thành bóng sói.
-- Đống lửa là quan tòa: người bị cả làng kết tội thì lửa bùng lên cuốn đi, lửa đỏ là sói, lửa xanh lam là người vô tội, lửa tím là kẻ chơi một mình.
+- Đống lửa là quan tòa: người bị cả làng kết tội thì lửa bùng lên cuốn đi. Lửa không đổi màu và cả làng không ai biết vai của người đó cho tới khi hết ván.
 - Ban đêm mí mắt khép lại, chỉ nghe tiếng; tới lượt mình thì mở mắt.
 - Màn bắt đầu: một đốm than bay lên theo phần đã tải, nhóm thành lửa, ánh sáng lan ra lộ dần từng chiếc mặt nạ, máy quay lùi lên thấy cả sân đình, trăng, sói tru.
 
@@ -19,5 +19,8 @@ Chơi một mình: Sói Trắng, Sát Thủ, Kẻ Phóng Hỏa, Thiên Thần, K
 Chức Trưởng Làng do làng bầu.
 
 ## Một vòng
-Chia bài. Đêm: (đêm đầu) Kẻ Trộm, Thần Tình Yêu; đợt một (Bảo Vệ, Tiên Tri, Kẻ Sai Quạ, Bà Đồng, Kẻ Đặt Bom, Kẻ Độc Tài, Sói Gây Mê, Sát Thủ, Kẻ Phóng Hỏa); bầy sói; Sói Đen và Sói Trắng; Phù Thủy.
-Ngày: báo người chết, Thợ Săn bắn, trao chức, chó gầm, đảo chính, truyền bom, bầu Trưởng Làng (ngày đầu), bàn luận, bỏ phiếu, hòa phiếu thì Trưởng Làng quyết, lời cuối, lửa phán xét.
+Chia bài. Đêm: từng vai được gọi dậy một lượt theo `THU_TU` trong `js/luat/van.js`, thẻ của vai đó nổi lên; vai có trong bộ bài thì luôn được gọi dù người giữ đã chết, để không lộ.
+Ngày: báo người chết, Thợ Săn bắn, trao chức, chó gầm, đảo chính, truyền bom, bầu Trưởng Làng (ngày đầu), vừa bàn vừa bỏ phiếu, hòa phiếu thì Trưởng Làng quyết, lời cuối, lửa phán xét.
+
+## Chữ trên màn hình
+Không đè chữ dẫn lên cảnh. Góc trên ghi đang làm gì và còn bao lâu, khung chat ghi lại từng chuyện; bỏ phiếu và cắn thì chạm thẳng vào người, việc cần chốt chỉ hiện nút.

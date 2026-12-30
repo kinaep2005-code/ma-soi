@@ -2,7 +2,7 @@
 import { VAI, laBay, laSoi, DOC_HANH } from '../luat/vai.js'; import { GIAP } from './giap.js'; import { hieu } from './hieu.js';
 const xau = (v) => !!v && (VAI[v].phe === 'soi' || DOC_HANH.has(v)), kep = (a, b, c) => Math.max(b, Math.min(c, a));
 export class Nao {
-  constructor(id, mat, rand) { Object.assign(this, { id, g: GIAP[mat], rand, nghi: {}, biet: {}, khai: {}, tinKhai: {}, phieuCu: {}, benhCua: {}, toCua: {}, noiGi: {}, biTo: 0, toToi: null, daKhai: null, dem: [], thay: null, nen: null, keCho: null, tranh: new Set(), ngay: 0, hon: null, xuCu: null, giaVai: null, sb: 0, chetDem: [], tim: [] }); }
+  constructor(id, mat, rand) { Object.assign(this, { id, g: GIAP[mat], rand, nghi: {}, biet: {}, khai: {}, tinKhai: {}, phieuCu: {}, benhCua: {}, toCua: {}, noiGi: {}, biTo: 0, toToi: null, daKhai: null, dem: [], thay: null, nen: null, keCho: null, tranh: new Set(), ngay: 0, hon: null, xuCu: null, giaVai: null, sb: 0, chetDem: [], tim: [], conSoi: false }); }
   r(a = 1, b) { return b === undefined ? this.rand() * a : a + this.rand() * (b - a); }
   chon(a) { return a[Math.floor(this.rand() * a.length)]; }
   cong(id, d) { if (id === this.id) return; this.nghi[id] = kep((this.nghi[id] ?? 0) + d, -4, 5); }
@@ -12,9 +12,10 @@ export class Nao {
     this.toi = x.nguoi.find((n) => n.id === this.id); this.bay = laBay(x.vai); this.yeu = x.yeu?.includes(this.id) ? x.yeu.find((i) => i !== this.id) : null;
     for (const e of x.bien) switch (e.k) {
       case 'dem': this.chetDem = []; this.tim = []; this.nen = null; this.keCho = null; this.toToi = null; this.biTo = 0; for (const i in this.nghi) this.nghi[i] *= 0.93; break;
-      case 'chet': if (e.vi === 'tim') this.tim.push(e.id); if (e.vi !== 'xu' && e.vi !== 'tim') this.chetDem.push(e.id); if (e.vai) { this.biet[e.id] = e.vai; if (!xau(e.vai) && e.vi !== 'xu') for (const k in this.toCua) if (this.toCua[k] === e.id) this.cong(k, 0.25); const boi = this.khai[e.id]; if (boi && e.vai === boi) for (const q of this.tinKhai[e.id] || []) this.cong(q.ai, q.xau ? 2.6 : -2); } break;
+      case 'chet': if (e.vi === 'tim') this.tim.push(e.id); if (e.vi !== 'xu' && e.vi !== 'tim') this.chetDem.push(e.id); { // vai người chết không ai được biết; chỉ suy ra được từ cách chết: bầy sói không cắn đồng bọn, kẻ khai vai mạnh mà bị cắn thì nhiều phần là khai thật
+        const v = e.vai || this.biet[e.id], lanh = v ? !xau(v) : e.vi === 'soi'; if (e.vai) this.biet[e.id] = e.vai; if (lanh && e.vi !== 'xu') for (const k in this.toCua) if (this.toCua[k] === e.id) this.cong(k, 0.25); const boi = this.khai[e.id], that = e.vai ? e.vai === boi : e.vi === 'soi' && !xau(boi); if (boi && that) for (const q of this.tinKhai[e.id] || []) this.cong(q.ai, (q.xau ? 2.6 : -2) * (e.vai ? 1 : 0.8)); if (e.vi === 'soi') this.conSoi = true; break; }
       case 'kiem': this.phieuCu = e.phieu || {}; break;
-      case 'xu': { this.xuCu = { id: e.id, xau: xau(e.vai) }; const x2 = xau(e.vai); for (const i in this.phieuCu) if (i !== e.id) this.cong(i, this.phieuCu[i] === e.id ? (x2 ? -0.55 : 0.3) : x2 ? 0.12 : 0); for (const i in this.benhCua) if (this.benhCua[i] === e.id && x2) this.cong(i, 0.9); for (const i in this.toCua) if (this.toCua[i] === e.id) this.cong(i, x2 ? -0.5 : 0.35); break; }
+      case 'xu': { const v = e.vai || this.biet[e.id]; this.xuCu = { id: e.id, xau: v ? xau(v) : null }; this.conSoi = false; if (!v) break; const x2 = xau(v); for (const i in this.phieuCu) if (i !== e.id) this.cong(i, this.phieuCu[i] === e.id ? (x2 ? -0.55 : 0.3) : x2 ? 0.12 : 0); for (const i in this.benhCua) if (this.benhCua[i] === e.id && x2) this.cong(i, 0.9); for (const i in this.toCua) if (this.toCua[i] === e.id) this.cong(i, x2 ? -0.5 : 0.35); break; }
       case 'soi': this.biet[e.id] = e.vai; this.dem.push({ ai: e.id, vai: e.vai, ngay: x.ngay, noi: false }); break;
       case 'choyen': if (e.gam) { this.keCho = e.ke; const la = e.ke.filter((i) => !this.lanh(i)); for (const i of la) this.cong(i, la.length === 1 ? 3 : 1.3); } else for (const i of e.ke) this.cong(i, -1.8); break;
       case 'nen': this.nen = e.id; this.cong(e.id, 1.5); break; case 'thoang': this.cong(e.id, 0.8 + e.ro); if (e.ro > 0.6) this.thay = e.id; break; case 'anhmat': this.cobe = e.id; break;
