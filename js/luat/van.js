@@ -1,8 +1,8 @@
 // Lõi luật một ván. Chạy ở máy chủ phòng; mọi trạng thái nằm trong this.s (dữ liệu thuần, lưu và nạp lại được). Mỗi người chỉ nhận phần được phép biết qua xem(id).
 import { VAI, PHE, laSoi, laBay, DOC_HANH } from './vai.js';
 
-/** Số giây tối đa của từng bước; vai: một lượt thức bình thường ban đêm. */
-export const GIO = { chiabai: 14, xuongdem: 5, vai: 20, ketrom: 20, tinhyeu: 25, tinhnhan: 9, soi: 30, phuthuy: 25, thosan: 16, truyen: 14, dao: 18, bom: 6, bautruong: 40, bophieu: 150, phanxu: 15, trangtroi: 9, hanhhinh: 10 };
+/** Số giây tối đa của từng bước. vai: một lượt thức ban đêm, vai nào cũng bằng nhau; làm xong sớm thì ngủ lại ngay. truyen: Trưởng Làng vừa chết chọn người thay mình. */
+export const GIO = { chiabai: 14, xuongdem: 5, vai: 20, thosan: 16, truyen: 10, dao: 18, bom: 6, bautruong: 40, bophieu: 150, phanxu: 15, trangtroi: 9, hanhhinh: 10 };
 /** Thứ tự gọi vai ban đêm, mỗi lượt một vai. Muốn đổi trình tự thì đổi chỗ các dòng ở đây. dau: chỉ đêm đầu; tu: từ đêm thứ mấy; chan: chỉ đêm chẵn; vai: lá bài nổi lên khi tên bước khác tên vai. */
 export const THU_TU = [
   { b: 'ketrom', dau: true }, { b: 'tinhyeu', dau: true }, { b: 'tinhnhan', dau: true, vai: 'tinhyeu' },
@@ -15,6 +15,8 @@ const LUOT = new Map(THU_TU.map((t) => [t.b, t]));
 export const laNoi = (b, bai) => (b === 'soi' ? [...new Set(bai.filter(laBay))] : LUOT.has(b) ? [LUOT.get(b).vai || b] : []);
 /** Phiếu của Trưởng Làng khi làng xử tội; quạ đậu thì mang sẵn chừng này phiếu. */
 export const PHIEU_TRUONG = 1.5, PHIEU_QUA = 2;
+/** Bầy sói chỉ cùng một người thì sau chừng này mili giây là chốt và đi ngủ, ai lỡ tay còn kịp đổi. Con nào cũng chỉ rồi mà mỗi con một ý thì chờ lâu hơn. */
+export const CHOT_BAY = 1300, CHOT_LECH = 8000;
 const bo = (a, x) => { const i = a.indexOf(x); if (i >= 0) a.splice(i, 1); };
 
 export class Van {
@@ -54,7 +56,7 @@ export class Van {
     const s = this.s, G = s.tuy.gio; s.ai = ai ?? null;
     if (LUOT.has(b)) { // một vai thức dậy; người thật sự có việc hay không thì đồng hồ vẫn như nhau
       if (b === 'badong') { const ch = s.nguoi.filter((n) => !n.song); if (this.vai('badong') && ch.length) { s.d.hon = this.chon(ch).id; this.bien({ k: 'goihon', id: s.d.hon }, [this.vai('badong').id, s.d.hon]); } }
-      this._dat(b, now, G[b] ?? G.vai, 1); const that = s.nguoi.some((n) => this.viec(n.id).length), dong = s.nguoi.filter((n) => !n.may).length > 1; s.it = now + (b === 'soi' ? 6000 : b === 'tinhnhan' ? 1e6 : that ? 3500 + this.rand() * 1000 : (b === 'tientri' ? 7 : 3.5) * 1000 + this.rand() * 4500 + (dong && this.rand() < 0.35 ? this.rand() * 6000 : 0)); this.bien({ k: 'goi', b }); return true;
+      this._dat(b, now, G[b] ?? G.vai, 1); const that = s.nguoi.some((n) => this.viec(n.id).length), dong = s.nguoi.filter((n) => !n.may).length > 1; s.it = now + (that ? 3500 + this.rand() * (b === 'soi' ? 1 : 1000) : (b === 'tientri' ? 7 : 3.5) * 1000 + this.rand() * 4500 + (dong && this.rand() < 0.35 ? this.rand() * 6000 : 0)); this.bien({ k: 'goi', b }); return true;
     }
     switch (b) {
       case 'chiabai': this._dat(b, now, G.chiabai, 4); return true;
@@ -83,7 +85,7 @@ export class Van {
       case 'tinhyeu': { const n = this.vai('tinhyeu'); if (n && s.d.yeu1 && !s.yeu) this._yeu(n, [n.id, s.d.yeu1]); break; }
       case 'soi': this._chotCan(); s.hang.unshift(['dung', 2.6]); break; // nghỉ một nhịp cho bầy thấy mình cắn ai
       case 'thosan': if (!s.xong[s.ai]) this.bien({ k: 'khongban', id: s.ai }); break;
-      case 'truyen': if (!s.xong[s.ai]) { s.truong = null; this.bien({ k: 'khongtruyen', id: s.ai }); } break;
+      case 'truyen': { const da = s.xong[s.ai]; if (!da) { s.truong = null; this.bien({ k: 'khongtruyen', id: s.ai }); } s.hang.unshift(['dung', da ? 3.8 : 1.6]); break; } // nghỉ một nhịp cho làng thấy bục đổi chủ
       case 'dao': if (!s.xong[s.ai]) this._ban(this.ng(s.ai), this.chon(this.idSong([s.ai])), 'dao'); break;
       case 'bom': this._chuyenBom(s.ai); break;
       case 'bautruong': this._chotTruong(); break;
@@ -99,14 +101,14 @@ export class Van {
   _du() {
     const s = this.s, x = s.xong; switch (s.buoc) {
       case 'chiabai': return s.nguoi.every((n) => n.may || x[n.id]);
-      case 'soi': { const b = this.bay(); return !b.length || !this.viec(b[0]).some((v) => v.k === 'can' && v.chon.length) || (b.every((i) => s.d.can[i]) && new Set(b.map((i) => s.d.can[i])).size === 1); }
+      case 'soi': { const b = this.bay(), c = s.d.can; if (!b.length || !this.viec(b[0]).some((v) => v.k === 'can' && v.chon.length)) return true; return b.every((i) => c[i]) && this._gio - (s.d.canLuc || 0) >= (new Set(b.map((i) => c[i])).size === 1 ? CHOT_BAY : CHOT_LECH); }
       case 'bautruong': return this._duPhieu() && this._gio - (s.luotPhieu || 0) > 2500;
       case 'thosan': case 'truyen': case 'dao': case 'bom': return !!x[s.ai];
       case 'phanxu': return !!x[s.truong];
     } return LUOT.has(s.buoc) && s.nguoi.every((n) => x[n.id] || !this.viec(n.id).some((v) => v.dem));
   }
   // ───────── đêm
-  _trom(n, i) { const s = this.s; s.xong[n.id] = true; if (i < 0) { this.bien({ k: 'trom', id: n.id, i: -1 }, [n.id]); return; } n.vai = s.du[i]; s.du[i] = 'ketrom'; s.it = Math.max(s.it, (this._gio || 0) + 3200); this.bien({ k: 'trom', id: n.id, i, vai: n.vai }, [n.id]); if (n.vai === 'thaotung' && !s.nhiem) this._nhiem(n); if (laBay(n.vai)) this.bien({ k: 'nhapbay', id: n.id }, this.bay()); }
+  _trom(n, i) { const s = this.s; s.xong[n.id] = true; if (i < 0) { this.bien({ k: 'trom', id: n.id, i: -1 }, [n.id]); return; } n.vai = s.du[i]; s.du[i] = 'ketrom'; s.it = Math.max(s.it, (this._gio || 0) + 3200); s.het = Math.max(s.het, s.it); this.bien({ k: 'trom', id: n.id, i, vai: n.vai }, [n.id]); if (n.vai === 'thaotung' && !s.nhiem) this._nhiem(n); if (laBay(n.vai)) this.bien({ k: 'nhapbay', id: n.id }, this.bay()); }
   _yeu(n, ids) { const s = this.s; s.yeu = ids; s.mai = n.id; s.xong[n.id] = true; this.bien({ k: 'yeu', ids }, [...new Set([...ids, n.id])]); }
   _chotCan() { const s = this.s, d = {}, c = s.d.can; let nhat = 0; for (const i in c) if (this.ng(i)?.song) d[c[i]] = (d[c[i]] || 0) + 1; for (const i in d) nhat = Math.max(nhat, d[i]); const L = Object.keys(d).filter((i) => d[i] === nhat); if (!L.length) { this.bien({ k: 'nhin' }, this.bay()); return; } const v = this.chon(L); s.d.nan = v; this.bien({ k: 'can', id: v }, this.bay()); }
   /** Cô Bé hé mắt: mỗi giây có cơ may thoáng thấy một con sói, và cơ may bị sói bắt gặp. */
@@ -155,6 +157,7 @@ export class Van {
     if (s.buoc === 'chiabai') { if (!x) them('xong', [], 0, { dem: true }); return V; }
     if (s.buoc === 'thosan' && s.ai === id && !x) { them('ban', this.idSong(), 1, { boqua: true, dem: true }); return V; } if (s.buoc === 'truyen' && s.ai === id && !x) { them('truyen', this.idSong(), 1, { dem: true }); return V; }
     if (s.buoc === 'badong' && s.d.hon === id && !x) { them('nen', this.idSong(), 1, { dem: true }); return V; } if (!n.song || (LUOT.has(s.buoc) && x)) return V; const D = { dem: true }, B = { boqua: true, dem: true };
+    if (s.buoc === 'tinhnhan') { if (s.yeu?.includes(id)) V.push({ k: 'xong', chon: [], so: 0, ...D }); return V; }
     if (LUOT.has(s.buoc) && s.buoc !== 'soi' && s.buoc !== v) return V;
     switch (s.buoc) {
       case 'ketrom': V.push({ k: 'trom', la: [...s.du], so: 0, chon: [], buoc: s.du.every((q) => laBay(q)), ...D }); break;
@@ -184,10 +187,10 @@ export class Van {
     switch (a.k) {
       case 'xong': xong(); break; case 'trom': if (!(a.i >= -1 && a.i < s.du.length) || (a.i < 0 && q.buoc)) return false; this._trom(n, a.i); break;
       case 'yeu': { const L = [...new Set(a.ids || [])].filter(ok); if (L.length === 1) L.push(id); if (new Set(L).size === 2) this._yeu(n, L.slice(0, 2)); else xong(); break; }
-      case 'che': d.che = a.id || null; xong(); break; case 'soi': xong(); if (a.id) { const v = this.ng(a.id).vai; s.soiRa[a.id] = v; this.bien({ k: 'soi', id: a.id, vai: v }, [id]); s.it = Math.max(s.it, now + 4600); } break; case 'qua': d.qua = a.id || null; xong(); break;
+      case 'che': d.che = a.id || null; xong(); break; case 'soi': xong(); if (a.id) { const v = this.ng(a.id).vai; s.soiRa[a.id] = v; this.bien({ k: 'soi', id: a.id, vai: v }, [id]); s.it = Math.max(s.it, now + 4600); s.het = Math.max(s.het, s.it); } break; case 'qua': d.qua = a.id || null; xong(); break;
       case 'bom': xong(); if (a.id) { d.bom = a.id; d.kim = 2 + Math.floor(this.rand() * Math.max(3, Math.min(7, this.song.length))); s.bom--; this.bien({ k: 'datbom', id: a.id, kim: d.kim }, [id]); } break; case 'dao': s.henDao = true; s.dao--; xong(); break;
       case 'me': d.me = a.id || null; xong(); break; case 'giet': d.giet = a.id || null; xong(); break; case 'dau': { const L = [...new Set(a.ids || (a.id ? [a.id] : []))].filter(ok).slice(0, 2); s.dau.push(...L); xong(); break; } case 'dot': d.dot = true; xong(); break;
-      case 'nen': d.nen = a.id; xong(); break; case 'can': if (d.can[id] === a.id) break; d.can[id] = a.id; this.bien({ k: 'ngam', id, ai: a.id }, this.bay()); break; case 'he': d.he = a.b ? now : 0; break;
+      case 'nen': d.nen = a.id; xong(); break; case 'can': if (d.can[id] === a.id) break; d.can[id] = a.id; d.canLuc = now; this.bien({ k: 'ngam', id, ai: a.id }, this.bay()); break; case 'he': d.he = a.b ? now : 0; break;
       case 'lay': if (a.b) { d.lay = true; s.lay = false; this.bien({ k: 'truyenmau', id: d.nan }, this.bay()); } xong(); break; case 'xe': d.xe = a.id || null; if (s.xong[id] !== true) xong(); break;
       case 'cuu': d.cuu = true; s.thuoc.cuu = false; if (!s.thuoc.doc) xong(); break; case 'doc': d.doc = a.id; s.thuoc.doc = false; if (!s.thuoc.cuu || !d.nan || d.cuu) xong(); break;
       case 'ban': if (bqua) { xong(); this.bien({ k: 'khongban', id }); } else this._ban(n, a.id, s.buoc === 'dao' ? 'dao' : 'san'); break; case 'truyen': s.truong = a.id; xong(); this.bien({ k: 'truong', id: a.id, cu: id }); break;
@@ -213,7 +216,7 @@ export class Van {
   }
   /** Phần ván đấu mà người này được thấy. tu: đã nhận tới biến cố số mấy. */
   xem(id, tu = 0) {
-    const s = this.s, n = this.ng(id), het = s.buoc === 'het', hon = n && !n.song && s.honBiet, bay = n && laBay(n.vai), me = s.me === id && !s.dem && s.buoc !== 'rang', biet = (q) => q.id === id || q.lo || het || hon, R = { toi: id, ngay: s.ngay, dem: s.dem, buoc: s.buoc, moc: s.moc, het: s.het, ai: s.ai, sb: s.sb, truong: s.truong, qua: s.qua, me: s.me, to: s.to, bai: s.bai, loVai: s.tuy.loVai, suongMu: s.suongMu, ket: s.ket, rieng: het ? s.rieng : s.rieng.filter((r) => r.id === id || s.tuy.loVai), tu: s.chot || s.moc, goi: laNoi(s.buoc, s.bai), bom: s.tayBom && !s.dem ? { id: s.tayBom.id } : null, mu: me };
+    const s = this.s, n = this.ng(id), het = s.buoc === 'het', hon = n && !n.song && s.honBiet, bay = n && laBay(n.vai), me = s.me === id && !s.dem && s.buoc !== 'rang', biet = (q) => q.id === id || q.lo || het || hon, R = { toi: id, ngay: s.ngay, dem: s.dem, buoc: s.buoc, moc: s.moc, het: s.het, ai: s.ai, sb: s.sb, truong: s.truong, qua: s.qua, me: s.me, to: s.to, bai: s.bai, loVai: s.tuy.loVai, suongMu: s.suongMu, ket: s.ket, rieng: het ? s.rieng : s.rieng.filter((r) => r.id === id || s.tuy.loVai), tu: s.buoc === 'bophieu' && s.chot ? s.chot : s.moc, goi: laNoi(s.buoc, s.bai), bom: s.tayBom && !s.dem ? { id: s.tayBom.id } : null, mu: me };
     R.nguoi = s.nguoi.map((q) => { const o = { id: q.id, ten: q.ten, mat: q.mat, may: q.may, song: q.song, vi: q.vi }; if (biet(q)) { o.vai = q.vai; o.goc = q.goc; } else if (bay && laBay(q.vai)) o.vai = q.vai === 'soitrang' ? 'soi' : q.vai; else if (bay && q.vai === 'satthu') o.vai = 'satthu'; if (s.soiRa[q.id] && n?.goc && n.vai === 'tientri') o.soi = s.soiRa[q.id]; return o; });
     if (!s.dem && (s.buoc === 'bophieu' || s.buoc === 'bautruong' || s.buoc === 'phanxu')) R.phieu = me ? {} : s.suongMu ? (s.phieu[id] !== undefined ? { [id]: s.phieu[id] } : {}) : { ...s.phieu };
     if (n) { R.vai = n.vai; R.song = n.song; R.viec = this.viec(id); R.kenh = this.kenh(id); R.khung = this.khung(id); R.tieng = this.tieng(id); const y = s.yeu; if (y?.includes(id) || s.mai === id || hon || het) R.yeu = y; if (n.vai === 'phuthuy') R.thuoc = { ...s.thuoc }; if (n.vai === 'phonghoa') R.dau = [...s.dau]; if (n.vai === 'badong' && s.nen && !s.dem) R.nen = s.nen.id; if (n.vai === 'thaotung' || (n.goc === 'thaotung' && s.nhiem?.xong)) R.nhiem = s.nhiem; if (n.vai === 'datbom') R.khoBom = s.bom; if (n.vai === 'doctai') R.dao = s.dao; if (n.vai === 'soiden') R.lay = s.lay; if (n.vai === 'soisuong') R.suong = s.suong; if (bay && n.song && s.buoc === 'soi') R.can = { ...s.d.can }; if ((bay && n.song && ['soiden', 'soitrang'].includes(s.buoc)) || (n.vai === 'phuthuy' && n.song && s.buoc === 'phuthuy' && s.thuoc.cuu)) R.nan = s.d.nan || null; if (n.vai === 'baove') R.cheCu = s.cheCu; }

@@ -28,7 +28,7 @@ export class Dien {
   /** Gục đầu và nhắm mắt lại, nhìn từ bên trong. */
   async _lim(s = 1.5) { const S = this.san, b = Math.random() < 0.5 ? -1 : 1; clearTimeout(this._ve); S.may.nghiengDich = 0.38 * b; S.may.ngoanh(0.22 * b, -0.52, s * 0.95); S.toi('mi', 1, s); await this.cho(s * 1000 + 180); }
   /** Góc nhìn thứ nhất: mắt ở đúng chỗ ngồi, mặt hướng vào lửa. */
-  gMinh() { const n = this.ng(this.x.toi), R = this.R, r = R - 0.05, f = (t, tl) => ({ mat: [Math.sin(n.goc) * r, 1.00 + n.cho[1], Math.cos(n.goc) * r], nhat: true, huong: [n.goc + Math.PI, -0.09], fov: (tl > 1.6 ? 60 : tl > 1.05 ? 64 : tl > 0.8 ? 67 : 70) * (1 - 0.30 * (this.san.G.tap || 0)), thang: true }); return f; }
+  gMinh() { const n = this.ng(this.x.toi), R = this.R, r = R - 0.05, f = (t, tl) => ({ mat: [Math.sin(n.goc) * r, 1.00 + n.cho[1], Math.cos(n.goc) * r], nhat: true, huong: [n.goc + Math.PI, -0.09], fov: (tl > 1.6 ? 60 : tl > 1.05 ? 64 : tl > 0.8 ? 67 : Math.min(86, (Math.atan(0.55 / tl) * 360) / Math.PI)) * (1 - 0.30 * (this.san.G.tap || 0)), thang: true }); /* khung hẹp và cao thì mở rộng theo chiều dọc để hai bên vẫn thấy đủ người */ return f; }
   /** Hướng nhìn từ mắt mình tới một điểm: [ngang, dọc] so với hướng nhìn vào lửa. */
   _huongToi(p) { const q = this.gMinh()(0, 1.4), d = V.tru(p, q.mat); let a = q.huong[0] - Math.atan2(d[0], d[2]); a = Math.atan2(Math.sin(a), Math.cos(a)); return [a, Math.atan2(d[1], Math.hypot(d[0], d[2])) - q.huong[1]]; }
   /** Ngoảnh đầu nhìn một người, một lúc sau thì nhìn lại vào giữa. ep: việc lớn, người chơi đang tự ngó chỗ khác cũng kéo về; vua: chỉ liếc vừa đủ cho người đó vào tầm mắt. */
@@ -47,11 +47,11 @@ export class Dien {
   _bo(k) { const x = this.rieng[k]; if (x) { this.san.do.bo(x); delete this.rieng[k]; } }
   /** Nhận phần nhìn thấy mới nhất của ván. */
   nhan(x) {
-    const dau = !this.x || this.x.nguoi.length !== x.nguoi.length, trong = this.nhat; this.x = x; if (dau) this.vao(x); const moi = x.bien.filter((e) => e.i > this.sb); this.sb = Math.max(this.sb, x.sb); if (trong && !dau && !x.song && moi.some((e) => (e.k === 'chet' || e.k === 'xu') && e.id === x.toi)) this.hap = true; if (x.buoc + x.moc !== this.buoc) { const cu = this.buoc; this.buoc = x.buoc + x.moc; this._buocMoi(x, cu); }
+    const dau = !this.x || this.x.nguoi.length !== x.nguoi.length, trong = this.nhat, cuV = this.x?.buoc === 'tinhnhan' && x.buoc === 'tinhnhan' && this.x.viec?.length && !x.viec?.length; this.x = x; if (cuV) { this._mo = false; this.san.toi('mi', 1, 0.9); this._ngu(); } if (dau) this.vao(x); const moi = x.bien.filter((e) => e.i > this.sb); this.sb = Math.max(this.sb, x.sb); if (trong && !dau && !x.song && moi.some((e) => (e.k === 'chet' || e.k === 'xu') && e.id === x.toi)) this.hap = true; if (x.buoc + x.moc !== this.buoc) { const cu = this.buoc; this.buoc = x.buoc + x.moc; this._buocMoi(x, cu); }
     for (const e of moi) { const f = NGAY[e.k]; if (f) f.call(this, e); else if (CANH[e.k]) this.hang.push(e); } this.gapLuc = this.hang.length > 6 ? 0.35 : this.hang.length > 3 ? 0.65 : 1; if (!this.dangChay) this._chay();
   }
   async _chay() { const l = this.luot, co = this.hang.length; this.dangChay = true; while (this.hang.length) { const e = this.hang.shift(); try { await CANH[e.k].call(this, e); } catch (q) { if (q !== BO) console.error('cảnh', e.k, q); } if (l !== this.luot) return; } this.dangChay = false; this._xongCanh?.(); if (!co) return; if (this.hap && this.x.vai !== 'thosan') this._roiXac(); clearTimeout(this._vd); const g = this.gocT, lau = () => ['bophieu', 'bautruong'].includes(this.x?.buoc); if (!this.nhat && lau()) this._vd = setTimeout(() => { if (!this.nhat && !this.dangChay && this.gocT === g && lau() && ['can', 'chet'].includes(this.san.may.ten)) this.veToan(2600); }, 1300); }
-  _thuc() { const x = this.x; if (!x) return true; if (!x.dem) return true; if (!x.song) return true; return !!(x.viec?.length || x.buoc === x.vai || (laBay(x.vai) && x.buoc === 'soi') || (x.buoc === 'tinhnhan' && x.yeu?.includes(x.toi)) || (x.buoc === 'dung' && this._mo)); }
+  _thuc() { const x = this.x; if (!x) return true; if (!x.dem) return true; if (!x.song) return true; return !!(x.viec?.length || x.buoc === x.vai || (laBay(x.vai) && x.buoc === 'soi') || (x.buoc === 'dung' && this._mo)); }
   _bay() { return this.x.nguoi.filter((n) => n.song && n.vai && laBay(n.vai)).map((n) => n.id); }
   _hon() { return this.x && !this.x.song; }
   // ───────── đổi bước

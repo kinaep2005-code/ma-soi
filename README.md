@@ -34,9 +34,10 @@ Trưởng Làng do cả làng bầu, phiếu tính 1,5 và được ngồi trên
 ## Một ngày một đêm
 
 - Đêm: từng vai được gọi dậy theo thứ tự, thẻ của vai đó nổi lên từ hàng thẻ ở dưới. Kẻ Trộm, Thần Tình Yêu, đôi tình nhân (ba lượt này chỉ có ở đêm đầu), Bảo Vệ, Tiên Tri, Thầy Gọi Hồn, Bà Đồng, Sói Gây Mê, bầy sói, Sói Đen, Sói Trắng, Sát Thủ, Kẻ Phóng Hỏa, Phù Thủy, Kẻ Đặt Bom, Kẻ Sai Quạ, Kẻ Độc Tài. Vai nào có trong bộ bài thì luôn được gọi, kể cả khi người giữ đã chết hay lá đó nằm dư, để không ai đoán ra.
-- Ngày: báo tin đêm qua, bầu Trưởng Làng nếu chưa có, rồi vừa bàn vừa bỏ phiếu. Đủ phiếu thì còn mười giây để đổi ý. Chạm vào đống lửa, hoặc chạm lại người đang chọn, là phiếu trắng.
+- Mỗi vai có 20 giây ban đêm, làm xong sớm thì ngủ lại ngay để vai sau dậy. Bầy sói cùng chỉ một người thì hơn một giây sau là chốt và đi ngủ; sói máy luôn chỉ theo người chơi trong bầy.
+- Ngày: báo tin đêm qua, bầu Trưởng Làng nếu chưa có, rồi vừa bàn vừa bỏ phiếu. Đủ phiếu thì còn mười giây để đổi ý. Trưởng Làng chết thì có mười giây trao chức cho người mình chọn; không kịp chọn thì làng bầu lại. Chạm vào đống lửa, hoặc chạm lại người đang chọn, là phiếu trắng.
 - Người chết không bị lộ vai cho tới khi hết ván, chính người đã chết cũng không thấy vai của ai.
-- Khung chat: Dân làng cho mọi người, Sói cho bầy sói, Tình nhân cho đôi được se duyên. Người đã chết và Thầy Gọi Hồn có thêm khung Cõi âm.
+- Khung chat: Dân làng cho mọi người, Sói cho bầy sói, Tình nhân cho đôi được se duyên. Người đã chết và Thầy Gọi Hồn có thêm khung Cõi âm. Nút mũi tên ở góc khung chat để ẩn nó đi cho cảnh rộng ra; nút tròn ở góc dưới đếm tin chưa đọc, bấm vào hoặc nhấn Enter là mở lại.
 
 ## Muốn đổi gì thì sửa ở đâu
 
@@ -45,7 +46,8 @@ Trưởng Làng do cả làng bầu, phiếu tính 1,5 và được ngồi trên
 | Tên, luật, bộ vai gợi ý theo số người | `js/luat/vai.js` |
 | Thứ tự gọi ban đêm | `THU_TU` trong `js/luat/van.js` |
 | Phiếu của Trưởng Làng, phiếu của con quạ | `PHIEU_TRUONG`, `PHIEU_QUA` trong `js/luat/van.js` |
-| Thời gian từng bước | `GIO` trong `js/luat/van.js`; ba mức Nhanh, Vừa, Lâu ở `js/mang/van-chung.js` |
+| Bầy sói chỉ xong thì bao lâu sau đi ngủ | `CHOT_BAY`, `CHOT_LECH` trong `js/luat/van.js` |
+| Thời gian từng bước, mỗi vai ban đêm bao nhiêu giây | `GIO` trong `js/luat/van.js` (`vai` là chung cho mọi vai); ba mức Nhanh, Vừa, Lâu ở `js/mang/van-chung.js` |
 | Câu nói và tính nết của máy | `js/may/loi.js`, `js/may/giap.js`, `js/may/nao.js` |
 | Biểu tượng trên lá bài | `js/gd/bieu-tuong.js` |
 | Tầm mắt, độ rộng khung nhìn ở góc nhìn thứ nhất | `gMinh` trong `js/ve/dien.js` |

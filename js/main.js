@@ -98,6 +98,8 @@ const tha = (e) => { ngon.delete(e.pointerId); if (ngon.size < 2) app._chum = nu
 cv.addEventListener('pointerup', tha); cv.addEventListener('pointercancel', tha); cv.addEventListener('wheel', (e) => { if (!app.san) return; const m = app.san.may; m.phong = Math.min(1.8, Math.max(0.8, m.phong * (1 - e.deltaY * 0.0012))); }, { passive: true });
 /** Phím mũi tên: ngó sang hai bên, ngửa lên, cúi xuống. */
 addEventListener('keydown', (e) => { const m = app.san?.may, d = { ArrowLeft: [-0.42, 0], ArrowRight: [0.42, 0], ArrowUp: [0, 0.18], ArrowDown: [0, -0.18] }[e.key]; if (!d || !m?.nhat || !app.dangChoi || e.target.closest?.('input, [role=tablist], .so')) return; e.preventDefault(); m.tuNhin = performance.now(); const a = m.ngo ? m.ngo.b : m.dau; m.ngoanh(a[0] + d[0], a[1] + d[1], 0.42); });
+/** Đang ẩn chat thì phím Enter mở ra để gõ luôn. */
+addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !app.dangChoi || !app.ban?.anChat || ![document.body, $('#canh')].includes(document.activeElement)) return; e.preventDefault(); app.ban.anHienChat(false, true); });
 addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (app.menu?.so.classList.contains('hien')) app.menu.dongSo(); else if ($('#chia').dataset.kieu === 'xem') app.ban._dongChia(); else if (app.menu?.cm.classList.contains('hien')) app.menu.dongMat(); else if (app.menu?.lap.classList.contains('hien')) app.menu.dongLap(); });
 addEventListener('resize', () => { if (!app.dangChoi && app.menu && app.san && !app.menu.cm.classList.contains('hien')) app.san.che = app.menu.che(); }); void luu; void $$;
 batDau();

@@ -29,7 +29,7 @@ Chơi một mình: Sói Trắng, Sát Thủ, Kẻ Phóng Hỏa, Thiên Thần, K
 Chức Trưởng Làng do làng bầu.
 
 ## Một vòng
-Chia bài. Đêm: từng vai được gọi dậy một lượt theo `THU_TU` trong `js/luat/van.js`, thẻ của vai đó nổi lên; vai có trong bộ bài thì luôn được gọi dù người giữ đã chết, để không lộ.
+Chia bài. Đêm: từng vai được gọi dậy một lượt theo `THU_TU` trong `js/luat/van.js`, thẻ của vai đó nổi lên; vai có trong bộ bài thì luôn được gọi dù người giữ đã chết, để không lộ. Vai nào cũng có 20 giây, làm xong thì ngủ ngay.
 Ngày: báo người chết, Thợ Săn bắn, trao chức, chó gầm, đảo chính, truyền bom, bầu Trưởng Làng (ngày đầu), vừa bàn vừa bỏ phiếu, hòa phiếu thì Trưởng Làng quyết, lời cuối, lửa phán xét.
 
 ## Chữ trên màn hình
