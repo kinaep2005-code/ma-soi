@@ -2,7 +2,9 @@
 
 Trò chơi Ma Sói 3D chạy thẳng trên trình duyệt, cho máy tính và điện thoại. Sân đình làng Việt trong đêm, mười hai người đeo mặt nạ con giáp ngồi quanh đống lửa, 24 vai theo luật Ma Sói kiểu mới. Người chơi ngồi trong vòng và nhìn bằng mắt của chính mình. Chơi một mình với máy, hoặc mở phòng rồi gửi link cho bạn bè.
 
-Khi đã bật GitHub Pages cho nhánh `main`, trò chơi nằm ở https://kinaep2005-code.github.io/ma-soi/.
+**Chơi ngay: https://kinaep2005-code.github.io/ma-soi/**
+
+Trang này chạy bằng GitHub Pages từ nhánh `main`, đẩy bản mới lên là một hai phút sau link tự đổi theo.
 
 ## Mở trang
 
