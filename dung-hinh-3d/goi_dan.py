@@ -26,16 +26,22 @@ def rut_gon(P, F, so):
     """Rút bớt mặt, giữ mép; trả về lưới tam giác."""
     me = bpy.data.meshes.new('r'); me.from_pydata(P.tolist(), [], [tuple(dict.fromkeys(f)) for f in F.tolist()]); o = bpy.data.objects.new('r', me); bpy.context.scene.collection.objects.link(o); n = len(tamgiac(F)); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, so / n); m.use_collapse_triangulate = True; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); V = np.array([v.co for v in e.vertices], 'f8'); T = np.array([p.vertices[:] for p in e.polygons], 'i8'); bpy.data.objects.remove(o); return V, T
 def mep(P, T):
-    """Khoảng cách (dọc mặt vải) tới mép hở gần nhất và vị trí dọc theo mép."""
-    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); k = np.sort(E, 1); u, i, c = np.unique(k, axis=0, return_index=True, return_counts=True); b = u[c == 1]; n = len(P); ke = {}; [(ke.setdefault(a, []).append(z), ke.setdefault(z, []).append(a)) for a, z in b.tolist()]; con = set(ke); S = np.zeros(n); vong = -np.ones(n, int); nv = 0
+    """Khoảng cách (dọc mặt vải) tới mép hở gần nhất và vị trí dọc theo mép (mét), đo tới đúng đoạn mép chứ không phải tới đỉnh gần nhất."""
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); k = np.sort(E, 1); u, i, c = np.unique(k, axis=0, return_index=True, return_counts=True); b = u[c == 1]; n = len(P); ke = {}; [(ke.setdefault(a, []).append(z), ke.setdefault(z, []).append(a)) for a, z in b.tolist()]; con = set(ke); S = np.zeros(n); vong = -np.ones(n, int); nv = 0; day, dai = [], []
     while con:
-        a = con.pop(); d = 0.; vong[a] = nv; S[a] = 0; truoc = a
+        a = con.pop(); d = 0.; vong[a] = nv; S[a] = 0; truoc = a; day.append([a])
         while True:
             t = [x for x in ke[truoc] if x in con]
             if not t: break
-            x = t[0]; con.discard(x); d += np.linalg.norm(P[x] - P[truoc]); S[x] = d; vong[x] = nv; truoc = x
-        nv += 1
-    w = np.linalg.norm(P[u[:, 0]] - P[u[:, 1]], axis=1); g = coo_matrix((np.concatenate([w, w]), (np.concatenate([u[:, 0], u[:, 1]]), np.concatenate([u[:, 1], u[:, 0]]))), (n, n)).tocsr(); m = np.unique(b); D, _, ng = dijkstra(g, indices=m, min_only=True, return_predecessors=True, limit=.5); D = np.where(np.isfinite(D), D, .5); s = np.where(ng >= 0, S[np.maximum(ng, 0)], 0); return D, s, np.where(ng >= 0, vong[np.maximum(ng, 0)], -1), g, vong
+            x = t[0]; con.discard(x); d += np.linalg.norm(P[x] - P[truoc]); S[x] = d; vong[x] = nv; truoc = x; day[-1].append(x)
+        dai.append(d + np.linalg.norm(P[a] - P[truoc])); nv += 1
+    w = np.linalg.norm(P[u[:, 0]] - P[u[:, 1]], axis=1); g = coo_matrix((np.concatenate([w, w]), (np.concatenate([u[:, 0], u[:, 1]]), np.concatenate([u[:, 1], u[:, 0]]))), (n, n)).tocsr(); m = np.unique(b); D, _, ng = dijkstra(g, indices=m, min_only=True, return_predecessors=True, limit=.5); D = np.where(np.isfinite(D), D, .5); s = np.where(ng >= 0, S[np.maximum(ng, 0)], 0); vi = {x: k for q in day for k, x in enumerate(q)}
+    for i in np.where((ng >= 0) & (vong < 0) & (D < .16))[0]:
+        j = ng[i]; q = day[vong[j]]; k = vi[j]; l0 = max(np.linalg.norm(P[i] - P[j]), 1e-9); gan = None
+        for a, z, s0 in ((q[k - 1], j, S[j] - np.linalg.norm(P[j] - P[q[k - 1]])), (j, q[(k + 1) % len(q)], S[j])):
+            e = P[z] - P[a]; t = np.clip((P[i] - P[a]) @ e / max(e @ e, 1e-12), 0, 1); d = np.linalg.norm(P[i] - P[a] - t * e); gan = min(gan or (9, 0), (d, s0 + t * np.linalg.norm(e)))
+        s[i] = gan[1] % dai[vong[j]]; D[i] *= gan[0] / l0
+    vg = np.where(ng >= 0, vong[np.maximum(ng, 0)], -1); return D, s, vg, g, vong, np.array(dai)
 def bon(W):
     """Giữ bốn xương nặng nhất."""
     i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w = np.round(w / np.maximum(w.sum(1, keepdims=True), 1e-9) * 255); w[:, 0] += 255 - w.sum(1); return i.astype('u1'), w.astype('u1')
@@ -44,7 +50,7 @@ def muot(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 *
 PH, moc = [], []
 def them(P, N, T, W, X, loai): PH.append((P, N, T, W, X, np.full(len(P), loai)))
 def vai_ao(ten, so, loai):
-    d = np.load(TAM + f'dan-{ten}.npz'); P0, F0 = d['P'], d['F']; N0 = phap(P0, tamgiac(F0)); P, T = rut_gon(P0, F0, so); k = cKDTree(P0); _, i = k.query(P, 3); N = chuan(N0[i].mean(1)); n0 = phap(P, T); N = np.where((N * n0).sum(1, keepdims=True) < 0, n0, N); huong = np.sign((N * (P - A(0, .02, .45))).sum(1).mean()); N, T = (N, T) if huong > 0 else (-N, T[:, ::-1]); D, S, vg, g, vong = mep(P, T); W = np.zeros((len(P), len(XG))); z = P[:, 2]
+    d = np.load(TAM + f'dan-{ten}.npz'); P0, F0 = d['P'], d['F']; N0 = phap(P0, tamgiac(F0)); P, T = rut_gon(P0, F0, so); k = cKDTree(P0); _, i = k.query(P, 3); N = chuan(N0[i].mean(1)); n0 = phap(P, T); N = np.where((N * n0).sum(1, keepdims=True) < 0, n0, N); huong = np.sign((N * (P - A(0, .02, .45))).sum(1).mean()); N, T = (N, T) if huong > 0 else (-N, T[:, ::-1]); D, S, vg, g, vong, dai = mep(P, T); W = np.zeros((len(P), len(XG))); z = P[:, 2]
     w = {'lung': np.exp(-((z - .40) / .13) ** 2), 'nguc': np.exp(-((z - .60) / .13) ** 2), 'hong': np.exp(-((z - .22) / .10) ** 2) * .6}; [W.__setitem__((slice(None), IX[a]), b) for a, b in w.items()]; W[:, 0] = muot(.40, .10, z) * 3 + 1e-3
     for t, h in (('.L', 1), ('.R', -1)):
         S_, E_, C_ = KHOP['canh' + t], KHOP['cang' + t], KHOP['ban' + t]
@@ -56,7 +62,8 @@ def vai_ao(ten, so, loai):
     W /= W.sum(1, keepdims=True); 
     for _ in range(5):   # làm mượt trọng số trên mặt vải
         E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = np.concatenate([E, E[:, ::-1]]); M = np.zeros_like(W); np.add.at(M, E[:, 0], W[E[:, 1]]); W = .5 * W + .5 * M / np.maximum(np.bincount(E[:, 0], minlength=len(P)), 1)[:, None]
-    X = np.stack([np.clip(D / .20, 0, 1), (S / 1.6) % 1., np.clip(vg, 0, 15) / 15., np.zeros(len(P))], 1); print(ten, len(P), 'đỉnh', len(T), 'mặt, mép', D.max().round(2)); them(P, N, T, W, X, loai)
+    # co giãn nhẹ để mỗi vòng mép chứa một số nguyên nhịp hoa văn (áo choàng 1/32 m, áo chùng 1/16 m), hai đầu gặp nhau khít
+    nh = 1 / (32 if loai == 1 else 16); lv = dai[np.maximum(vg, 0)]; dv = np.maximum(1, np.round(lv / nh)) * nh; X = np.stack([np.clip(D / .20, 0, 1), S * dv / lv, np.clip(vg, 0, 15) / 15., np.where(vg >= 0, dv, 0)], 1); print(ten, len(P), 'đỉnh', len(T), 'mặt, mép', D.max().round(2)); them(P, N, T, W, X, loai)
 vai_ao('ao', 3400, 0); vai_ao('mu', 4400, 1)
 # phần áo trong bị áo choàng che kín: bỏ hẳn; sát mép hở thì ép vào trong một chút, tay cử động không lòi ra ngoài
 Pa, Na, Ta, Wa, Xa, La = PH[0]; bm = BVHTree.FromPolygons(PH[1][0].tolist(), PH[1][2].tolist()); che = np.array([(lambda h: h[0] is not None and h[3] < .10)(bm.ray_cast(Vector(p - n * .02), Vector(n), .12)) or (lambda h: h[0] is not None)(bm.ray_cast(Vector(p + n * .002), Vector((-n).tolist()), .02)) for p, n in zip(Pa, Na)]); kd = cKDTree(Pa[~che]); xa = kd.query(Pa)[0] * che; bo = xa > .17; giu = ~bo[Ta].all(1); Pa = Pa - Na * (np.clip(xa / .03, 0, 1) * .022)[:, None]; print('áo trong: che', che.mean().round(2), 'bỏ mặt', (~giu).sum(), '/', len(giu)); PH[0] = (Pa, Na, Ta[giu], Wa, Xa, La)
@@ -79,7 +86,18 @@ P, N, W, X, L = (np.concatenate([p[i] for p in PH]) for i in (0, 1, 3, 4, 5)); o
 # độ khuất: tia dò quanh từng đỉnh, có mặt đất
 b = BVHTree.FromPolygons(np.concatenate([P, [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)]]).tolist(), T.tolist() + [(len(P), len(P) + 1, len(P) + 2), (len(P), len(P) + 2, len(P) + 3)]); R_ = np.random.RandomState(2); H = chuan(R_.normal(0, 1, (56, 3))); K = np.zeros(len(P))
 for i, (p, n) in enumerate(zip(P, N)): D = H * np.where(H @ n < 0, -1, 1)[:, None]; w = D @ n; K[i] = sum(wi for d, wi in zip(D, w) if b.ray_cast(Vector(p + n * .004), Vector(d), .55)[0] is None) / w.sum()
+# chỗ hai đầu dải viền gặp nhau: tách đỉnh, bên đầu 0 cộng thêm trọn một vòng để hoa văn chạy liền
+moi = {}; T = T.copy(); nd = len(P); them_ = []
+for t in np.where((L[T] < 2).all(1) & (np.ptp(X[T, 2], axis=1) < 1e-6) & (np.ptp(X[T, 1], axis=1) > X[T, 3].max(1) * .5) & (X[T, 3].max(1) > 0))[0]:
+    for c in range(3):
+        i = T[t, c]
+        if X[i, 1] < X[i, 3] * .5:
+            if i not in moi: moi[i] = nd + len(them_); them_.append(i)
+            T[t, c] = moi[i]
+if them_: q = np.array(them_); Xq = X[q].copy(); Xq[:, 1] += Xq[:, 3]; P, N, W, L, K = (np.concatenate([a, a[q]]) for a in (P, N, W, L, K)); X = np.concatenate([X, Xq])
+print('tách', len(them_), 'đỉnh ở mối nối viền, vòng dài nhất', X[:, 1].max().round(2)); vai = L < 2; X = np.stack([X[:, 0], np.where(vai, X[:, 1] / 10., X[:, 1]), X[:, 2], np.where(vai, 0, X[:, 3])], 1);  # tay thì ba số đầu là màu da
+assert X.max() <= 1.0001
 od, T = xep_dinh(P, T); P, N, W, X, L, K = P[od], N[od], W[od], X[od], L[od], K[od]; bi, bw = bon(W); assert len(P) < 65536
 # lưới thưa chỉ để đổ bóng
 s = L < 3; Pb, Tb = rut_gon(P, T[s[T].all(1)], 1700); _, i = cKDTree(P).query(Pb); ob, Tb = xep_dinh(Pb, Tb); Pb, ib, wb = Pb[ob], bi[i][ob], bw[i][ob]; print('bóng', len(Pb), len(Tb))
-p16 = np.round(web(P) / 1.2 * 32767).astype('i2'); ghi_bin('dan.json', dict(xuong=XG, cha=[CHA[k] for k in XG], khop=[web(KHOP[k]).round(5) for k in XG], co=1.2, mat=web(A(0, J['eye.L'][1] - .055, J['eye.L'][2] + .012)).round(4)), dict(P=np.concatenate([p16, L[:, None].astype('i2')], 1).ravel(), N=np.concatenate([i8(web(N)), u8(K)[:, None].astype('i1')], 1).ravel(), B=bi.ravel(), W=bw.ravel(), X=u8(X).ravel(), T=T.astype('u2').ravel(), bP=np.concatenate([np.round(web(Pb) / 1.2 * 32767).astype('i2'), np.zeros((len(Pb), 1), 'i2')], 1).ravel(), bB=ib.ravel(), bW=wb.ravel(), bT=Tb.astype('u2').ravel())); np.savez(TAM + 'dan-goi.npz', P=P, T=T, L=L); print('đỉnh', len(P), 'mặt', len(T))
+p16 = np.round(web(P) / 1.2 * 32767).astype('i2'); ghi_bin('dan.json', dict(xuong=XG, cha=[CHA[k] for k in XG], khop=[web(KHOP[k]).round(5) for k in XG], co=1.2, mat=web(A(0, J['eye.L'][1] - .055, J['eye.L'][2] + .012)).round(4)), dict(P=np.concatenate([p16, L[:, None].astype('i2')], 1).ravel(), N=np.concatenate([i8(web(N)), u8(K)[:, None].astype('i1')], 1).ravel(), B=bi.ravel(), W=bw.ravel(), X=np.round(np.clip(X, 0, 1) * 65535).astype('u2').ravel(), T=T.astype('u2').ravel(), bP=np.concatenate([np.round(web(Pb) / 1.2 * 32767).astype('i2'), np.zeros((len(Pb), 1), 'i2')], 1).ravel(), bB=ib.ravel(), bW=wb.ravel(), bT=Tb.astype('u2').ravel())); np.savez(TAM + 'dan-goi.npz', P=P, T=T, L=L); print('đỉnh', len(P), 'mặt', len(T))

@@ -1,12 +1,10 @@
 // Giữ khung hình đều tay lúc cảnh đang chạy. Đo nhịp thật của máy: màn quét nhanh mà theo không kịp thì vẽ cách khung cho đều; máy đuối thì lùi độ nét
 // cho mượt ngay rồi leo dần lên mức vừa sức; lùi rồi mà không nhanh hơn thì trả lại vì chỗ nghẽn nằm ở nơi khác.
 // Lúc cảnh đứng yên thì không theo nấc này: xem Yen ở cuối tệp.
-const DAY = 3;
-
 export class Nhip {
-  /** doi(): gọi mỗi khi nấc độ nét thay đổi; nấc 0 là nét nhất. */
-  constructor(doi) {
-    Object.assign(this, { doi, nac: 0, thu: null, bo: 1, n: 0, q: [], tb: 1000 / 60, du: 0, man: 1000 / 60, last: 0, thoi: false, kip: 0, cho: 1, lau: 6000 });
+  /** doi(): gọi mỗi khi nấc độ nét thay đổi; nấc 0 là nét nhất, day là nấc nhẹ nhất. */
+  constructor(doi, day = 3) {
+    Object.assign(this, { doi, day, nac: 0, thu: null, bo: 1, n: 0, q: [], tb: 1000 / 60, du: 0, man: 1000 / 60, last: 0, thoi: false, kip: 0, cho: 1, lau: 6000 });
     this.nghi(2500);
   }
   /** Đang tải ảnh hay chuyển cảnh thì chưa tính là máy yếu. */
@@ -70,9 +68,9 @@ export class Nhip {
     } else if (cham) {
       // hụt nhịp: lùi hẳn xuống mức nhẹ nhất cho mượt ngay (chỉ một nấc có khi chưa đủ qua một nhịp quét), rồi leo dần tới mức vừa sức
       this.kip = 0;
-      if (this.nac < DAY) {
+      if (this.nac < this.day) {
         this.thu = { tb, nac: this.nac, len: false };
-        this.dat(DAY);
+        this.dat(this.day);
       }
     } else if (this.nac > 0 && ++this.kip >= this.cho) {
       this.kip = 0;
