@@ -4,14 +4,16 @@ export class Ban {
   constructor(o) { this.g = o.van || new Van(o); this.rand = () => this.g.rand(); this.nao = new Map(); this.lich = []; this.cuoiNoi = 0; this.daiNoi = 0; this.buoc = ''; this.seq = 0; this.giu = {}; for (const n of this.g.s.nguoi) if (n.may) this.nao.set(n.id, new Nao(n.id, n.mat, this.rand)); }
   batDau(now) { this.now = now; this.g.batDau(now); this.nhip(now); }
   ten(id) { return this.g.ng(id)?.ten || ''; }
-  hen(giay, f, khoa) { this.lich.push({ t: this.now + giay * 1000, f, khoa, b: this.g.s.buoc, moc: this.g.s.moc, i: this.seq++ }); }
+  hen(giay, f, khoa) { this.lich.push({ t: this.now + giay * 1000, f, khoa, b: this.g.s.buoc, moc: this.g.s.moc, i: this.seq++, n: this.dangHen }); }
+  /** Người rời bàn thì máy cầm hộ ghế; họ quay lại thì trả ghế. */
+  thay(id, may) { const q = this.g.ng(id); if (!q || q.may === may) return; q.may = may; if (!may) { this.nao.delete(id); this.lich = this.lich.filter((k) => k.n?.id !== id); return; } const n = new Nao(id, q.mat, this.rand); this.nao.set(id, n); n.nap(this.g.xem(id, 0)); n.sb = this.g.s.sb; this.dangHen = n; this._vaoBuoc(n); this.dangHen = null; }
   /** Việc và lời của người chơi gửi tới. */
   lam(id, a) { return this.g.lam(id, a, this.now); }
   noi(id, kenh, chu, y) { const ok = this.g.noi(id, kenh, chu); if (ok) { const e = this.g.s.bien[this.g.s.bien.length - 1]; e.y = y || hieu(e.chu, this.g.s.nguoi, id); if (kenh === 'lang') { this.cuoiNoi = this.now; this.daiNoi = Math.min(90, e.chu.length); } } return ok; }
   nhip(now) {
     this.now = now; const g = this.g, s = g.s; g.nhip(now); const moi = s.buoc + s.moc !== this.buoc; if (moi) this.buoc = s.buoc + s.moc;
-    for (const [id, n] of this.nao) { if (moi || s.sb > n.sb) { const x = g.xem(id, n.sb); n.sb = s.sb; for (const e of n.nap(x)) this._phanUng(n, e); } } if (moi) for (const n of this.nao.values()) this._vaoBuoc(n);
-    const L = this.lich.filter((q) => q.t <= now).sort((a, b) => a.t - b.t); if (L.length) { this.lich = this.lich.filter((q) => q.t > now); for (const q of L) if (q.b === g.s.buoc && q.moc === g.s.moc) q.f(); }
+    for (const [id, n] of this.nao) { if (moi || s.sb > n.sb) { const x = g.xem(id, n.sb); n.sb = s.sb; this.dangHen = n; for (const e of n.nap(x)) this._phanUng(n, e); } } if (moi) for (const n of this.nao.values()) { this.dangHen = n; this._vaoBuoc(n); } this.dangHen = null;
+    const L = this.lich.filter((q) => q.t <= now).sort((a, b) => a.t - b.t); if (L.length) { this.lich = this.lich.filter((q) => q.t > now); for (const q of L) if (q.b === g.s.buoc && q.moc === g.s.moc && (!q.n || this.nao.has(q.n.id))) { this.dangHen = q.n; q.f(); } this.dangHen = null; }
   }
   _vaoBuoc(n) {
     const g = this.g, s = g.s, b = s.buoc, r = (a, c) => n.r(a, c); if (b === 'het' || b === 'cho') return;
