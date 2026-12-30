@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Ma Sói</title>
+<meta name="description" content="Trò chơi Ma Sói 3D trên trình duyệt: 24 vai, chơi với máy hoặc với bạn bè, trên máy tính và điện thoại.">
+<meta name="theme-color" content="#0b090c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235a0d0d'/%3E%3Cpath transform='translate(10 9) scale(.8)' fill='%23f4e7c9' d='M50 33L58.5 27.5L77 5L84.5 36L96 60L80.5 62L72.5 77L60 84.5L50 96L40 84.5L27.5 77L19.5 62L4 60L15.5 36L23 5L41.5 27.5Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="canh" tabindex="-1" aria-label="Sân đình trong đêm, dân làng đeo mặt nạ ngồi quanh đống lửa"></canvas>
+<canvas id="mo" aria-hidden="true"></canvas>
+<button id="bo-qua" type="button" hidden>Bỏ qua</button>
+<div id="nhan" hidden></div>
+<main id="menu" inert></main>
+<section id="lap" class="tam bang" aria-label="Sảnh chờ"></section>
+<section id="chonmat" class="tam bang" aria-label="Chọn mặt nạ"></section>
+<div id="van" hidden></div>
+<div id="dem" aria-live="polite"></div>
+<div id="chu"></div>
+<div id="rieng" class="bang" role="status"></div>
+<div id="chia" role="dialog" aria-label="Vai của bạn"></div>
+<section id="so" class="tam" aria-label="Sổ vai" inert></section>
+<section id="ket" class="tam" aria-label="Kết quả"></section>
+<nav class="goc" aria-label="Tùy chọn"></nav>
+<div id="thongbao" role="alert"></div>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px">Trò chơi cần bật JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

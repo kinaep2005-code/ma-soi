@@ -47,7 +47,7 @@ void main(){ vec3 N=normalize(vN),V=normalize(uMat.xyz-vP); bool mt=dot(N,V)>0.;
   float ff=f0+(1.-f0)*fre(nv)*.25; c+=(El*bl*ggx(N,V,L,r)+Eh*ggx(N,V,uHuong.xyz,r))*ff*mix(1.,ao,.6);
   if(T.x>.001){ float v=pow(1.-nv,2.4); ph+=mix(vec3(1.,.66,.26),T.w>1.5?vec3(1.,.12,.06):vec3(.35,.75,1.),step(.5,T.w))*v*T.x*2.4; }
   if(T.z>.001){ float l=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(l)*vec3(.72,.86,1.1)*.8,T.z); }
-  if(T.y>.001){ if(bam(gl_FragCoord.xy*.73+vP.y)<T.y) discard; }
+  if(T.y>.001){ float q=texture(uNh,vG.xy*1.7+vG.z*1.1).r*.7+texture(uNh,vG.zy*3.9+.4).g*.3; q=clamp((q-.22)/.56,0.,1.)*.86+.07-T.y; if(q<0.) discard; ph+=vec3(1.,.30,.05)*smoothstep(.07,0.,q)*5.*step(.01,B.w+T.y*.5); }
   o=vec4(tong(suong(c+ph,vP)),1.); }`;
 // ───────── mặt nạ
 export const MN_V = DAU + CHUNG + XUONG + `
@@ -65,7 +65,7 @@ void main(){ vec3 N=normalize(vN),V=normalize(uMat.xyz-vP); if(dot(N,V)<0.) N=-N
   float bh=mix(1.,bongHuong(vP+N*.05),.9); vec3 L,El,Eh; vec3 E=sangDong(vP,N,ao,1.,bh,.10,L,El,Eh); float nv=max(dot(N,V),0.); vec3 c=al*E/PI*1.9*(1.-.75*kim); vec3 F0=mix(vec3(.045),al*1.25+.04,kim);
   vec3 F=F0+(1.-F0)*fre(nv)*.55*(1.-r); c+=(El*ggx(N,V,L,r)+Eh*ggx(N,V,uHuong.xyz,r))*F*mix(1.,ao,.5); c+=(El*ggx(N,V,L,.17)*.6+Eh*ggx(N,V,uHuong.xyz,.17)*.5)*(.035+.5*fre(nv))*(.55+.45*n2); // lớp dầu bóng
   vec3 R=reflect(-V,N); vec3 mt=mix(uDat.rgb,uTroi.rgb,smoothstep(-.35,.7,R.y))+uMauLua.rgb*uLua.w*.30*smoothstep(.2,1.,dot(R,L)); c+=mt*F*ao*(1.-r*.6)*1.3;
-  if(uTr.x>.001){ ph+=mix(vec3(1.,.66,.26),uTr.w>1.5?vec3(1.,.12,.06):vec3(.35,.75,1.),step(.5,uTr.w))*pow(1.-nv,2.6)*uTr.x*2.; } if(uTr.z>.001){ float l=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(l)*vec3(.72,.86,1.1)*.8,uTr.z); } if(uL.z>.001&&bam(gl_FragCoord.xy*.73)<uL.z) discard;
+  if(uTr.x>.001){ ph+=mix(vec3(1.,.66,.26),uTr.w>1.5?vec3(1.,.12,.06):vec3(.35,.75,1.),step(.5,uTr.w))*pow(1.-nv,2.6)*uTr.x*2.; } if(uTr.z>.001){ float l=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(l)*vec3(.72,.86,1.1)*.8,uTr.z); } if(uL.z>.001){ float q=texture(uNh,vG.xy*3.1+.2).r; q=clamp((q-.22)/.56,0.,1.)*.86+.07-uL.z; if(q<0.) discard; ph+=vec3(1.,.30,.05)*smoothstep(.07,0.,q)*4.; }
   o=vec4(tong(suong(c+ph,vP)),1.); }`;
 // ───────── mắt: cầu mắt và hai mí, mỗi mắt một ma trận
 export const MAT_V = DAU + CHUNG + `

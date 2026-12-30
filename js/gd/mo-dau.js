@@ -1,0 +1,35 @@
+// Màn mở đầu: mười hai đốm than trong bóng tối sáng dần theo phần đã tải, rồi hóa thành mắt của mười hai người quanh đống lửa.
+import { MayQuay } from '../ve/may-quay.js';
+import { HUONG_TRANG } from '../ve/canh.js';
+import { V, kep, muot } from '../ve/toan.js';
+const R = Math.random;
+export class MoDau {
+  constructor(cv, gToan, vien) { Object.assign(this, { cv, p: 0, hien: 0, hat: [], chay: true, gToan, vien }); this.x = cv.getContext('2d'); this.t0 = performance.now(); this._cho(); this._ve = this._ve.bind(this); requestAnimationFrame(this._ve); addEventListener('resize', () => this._cho()); }
+  /** Chỗ 12 đôi mắt sẽ hiện ra: tính bằng đúng máy quay của cảnh 3D. */
+  _cho() { const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; this.cv.width = W * d; this.cv.height = H * d; this.d = d; const m = new MayQuay(); m.tay = 0; m.sang(this.gToan, 0); m.nhip(0.0001, W / H); m.khung(W, H); this.o = [...Array(12)].map((_, i) => { const g = (i / 12) * 2 * Math.PI, q = m.chieu([Math.sin(g) * (this.vien - 0.24), 0.86, Math.cos(g) * (this.vien - 0.24)]); return [q[0] * W, q[1] * H, q[3]]; }); const c = m.chieu([0, 0.22, 0]); this.c = [c[0] * W, c[1] * H]; this.co = H / c[3]; }
+  tienDo(p) { this.p = Math.max(this.p, p); }
+  _ve(n) {
+    if (!this.chay) return; requestAnimationFrame(this._ve); const x = this.x, t = (n - this.t0) / 1000, d = this.d, W = this.cv.width, H = this.cv.height; this.hien += (this.p - this.hien) * 0.05; const p = this.hien; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#070508'; x.fillRect(0, 0, W, H); x.setTransform(d, 0, 0, d, 0, 0); x.globalCompositeOperation = 'lighter'; const [cx, cy] = this.c, s = this.co, tho = 0.8 + 0.2 * Math.sin(t * 2.3) + 0.08 * Math.sin(t * 9.1), vao = muot(0, 1.2, t);
+    const qu = (a, b, r, c0, k) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${c0},${k})`); g.addColorStop(0.35, `rgba(${c0},${k * 0.32})`); g.addColorStop(1, `rgba(${c0},0)`); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
+    qu(cx, cy, s * (1.0 + 2.6 * p), '255,86,16', 0.26 * tho * vao * (0.5 + p)); qu(cx, cy, s * 0.34, '255,150,50', 0.55 * tho * vao); for (let i = 0; i < 9; i++) { const g = i * 2.4, r = s * (0.05 + 0.17 * Math.sqrt(i / 9)), w = 0.5 + 0.5 * Math.sin(t * (1.1 + i * 0.23) + i); x.save(); x.translate(cx + Math.cos(g) * r, cy + Math.sin(g) * r * 0.42); x.rotate(g); x.scale(1, 0.52); qu(0, 0, s * 0.075, '255,170,70', (0.45 + 0.5 * w) * vao); x.restore(); }
+    this.o.forEach(([a, b, xa], i) => { const k = kep(p * 12.6 - i, 0, 1), w = 0.75 + 0.25 * Math.sin(t * 3 + i * 1.7), r = this.co * 0.030 * (10 / xa) * 0.9; if (k <= 0) return; if (!this['n' + i]) { this['n' + i] = 1; for (let j = 0; j < 12; j++) this.hat.push({ x: a, y: b, vx: (R() - 0.5) * 60, vy: -20 - R() * 70, t: 0, T: 0.7 + R() * 0.8, r: 1.4 }); } for (const e of [-1, 1]) qu(a + e * r * 1.5, b, r * 3.4, '255,150,46', k * w * 0.8), qu(a + e * r * 1.5, b, r * 1.1, '255,236,190', k * w); });
+    if (R() < 0.22 + 0.5 * p) this.hat.push({ x: cx + (R() - 0.5) * s * 0.3, y: cy, vx: (R() - 0.5) * 26, vy: -s * (0.5 + R() * 0.9), t: 0, T: 1.2 + R() * 1.6, r: 0.8 + R() * 1.3 }); this.hat = this.hat.filter((h) => { h.t += 1 / 60; h.x += (h.vx + 14 * Math.sin(h.t * 5 + h.y * 0.02)) / 60; h.y += h.vy / 60; h.vy *= 0.992; const k = 1 - h.t / h.T; if (k <= 0) return false; x.fillStyle = `rgba(255,${(110 + 120 * k) | 0},${(30 + 90 * k * k) | 0},${k})`; x.beginPath(); x.arc(h.x, h.y, h.r * (0.6 + 0.6 * k), 0, 7); x.fill(); return true; });
+  }
+  xong() { this.cv.classList.add('xong'); setTimeout(() => { this.chay = false; this.cv.remove(); }, 1300); }
+}
+/** Đoạn phim ngắn sau khi tải: lửa bùng, máy quay lướt qua từng gương mặt, sói tru trên nóc đình. Trả về hàm bỏ qua. */
+export function phimMoDau(san, dien, am, { ngan = false, menu, dau } = {}) {
+  let dung = false, hen = []; const S = san, D = san.dan, cho = (ms) => new Promise((r) => hen.push(setTimeout(r, ms))), Rv = D.vien; let ket; const xong = new Promise((r) => (ket = r)); const soi = S.soi.them({ mau: 'xam', ti: 1.15, hat: 2 }); soi.p = [-4.55, 9.26, -19.2]; soi.g = -1.15; soi.the('ngoi'); soi.an = true; soi.matSang = 0;
+  const kt = () => { if (dung) return; dung = true; hen.forEach(clearTimeout); soi.an = true; S.soi.thu = S.soi.thu.filter((t) => t !== soi); S.gio.sang('dem', 1500); S.toi('phoi', 1, 0.8); S.toi('lua', 1, 1.2); S.toi('den', 1, 1); for (const n of D.ng) { if (n.ngu) dien._dan(n, 'ngu', 0, 0.8); n.matSang = 0; n._doiNhin = 1; } menu(ngan ? 1400 : 2400); ket(); };
+  (async () => {
+    S.gio.dat('khuya'); Object.assign(S.G, { lua: 0, den: 0, phoi: 0.5 }); for (const n of D.ng) { n.ngu = 0; n.matSang = 2.6; n.nhin([0, 0.6, 0]); n.ngay(); } S.may.sang(dien.gToan(), 0); S.batDau(); await cho(120); dau?.xong(); am.khoi(); await cho(ngan ? 350 : 950); if (dung) return;
+    am.trong(1); am.lua(); S.toi('lua', 1.55, 0.9); S.toi('phoi', 1, 1.3); S.toi('den', 1, 3); S.do.no([0, 0.3, 0], { so: 150, mau: [[3, 1.3, 0.3], [3, 0.6, 0.1]], toc: 2.6, len: 2.8, co: 0.016, song: 2.0, trong: 0.6, bay: 1.5 }); for (const n of D.ng) { n.lam('giat', 0.7); const T0 = S.tg, f = () => { const u = (S.tg - T0) / 1.8; n.matSang = 2.6 * Math.max(0, 1 - u); if (u >= 1) S.nghe.splice(S.nghe.indexOf(f), 1); }; S.nghe.push(f); } if (ngan) { await cho(900); return kt(); }
+    await cho(650); if (dung) return; for (const n of D.ng) dien._dan(n, 'ngu', 1, 0.7);
+    // lướt bên trong vòng người: đến ai người đó ngẩng lên mở mắt
+    const a0 = -2.35, dai = 6.4, a1 = 2.5; let T0 = null; const goc = (t) => a0 + a1 * (t / dai) - 0.12 * Math.sin((t / dai) * 6.283); S.may.sang((t, tl) => { const a = goc(Math.min(t, dai + 1)), r = Rv - (tl < 0.9 ? 1.75 : 1.55), b = a + 0.34; return { mat: [Math.sin(a) * r, 0.92 - 0.06 * Math.sin(t * 0.8), Math.cos(a) * r], toi: [Math.sin(b) * Rv, 0.76, Math.cos(b) * Rv], fov: tl < 0.9 ? 56 : 41, thang: true }; }, 1100); const f = () => { if (dung || S.may.t > dai) return S.nghe.splice(S.nghe.indexOf(f), 1); T0 = S.may.t; const b = goc(T0) + 0.34; for (const n of D.ng) { let e = n.goc - b; e = Math.atan2(Math.sin(e), Math.cos(e)); if (e < 0.30 && e > -1.2 && !n._day) { n._day = true; dien._dan(n, 'ngu', 0, 0.55); n.matSang = 0.5; am.trong(1); } if (n._day) { n.nhin(S.may.mat); n.matSang = Math.max(0, n.matSang - 0.012); } } }; S.nghe.push(f); await cho(dai * 1000 - 350); for (const n of D.ng) n._day = false; if (dung) return;
+    // nóc đình: sói ngồi trước mặt trăng
+    const W = [-4.55, 9.72, -19.2], h = HUONG_TRANG, s = (W[1] - 1.05) / h[1], C = [W[0] - h[0] * s, 1.05, W[2] - h[2] * s]; soi.an = false; S.may.sang((t, tl) => ({ mat: [C[0] + 0.10 * t, C[1], C[2] + 0.05 * t], toi: [W[0] + 0.10 * t, W[1] + 0.10 + 0.05 * t, W[2]], fov: (tl < 0.9 ? 17 : 12.5) + t * 0.55, thang: true }), 0); await cho(420); if (dung) return; soi.the('ngoiTru'); am.tru(1.2); await cho(1500); am.tru(0.7); await cho(1700); for (const n of D.ng) { dien._dan(n, 'ngu', 0, 0.4); n.lam('giat', 1.2); n.nhin([-3, 6, -14]); } kt();
+  })();
+  return { boQua: kt, xong };
+}
+export { V };
