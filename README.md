@@ -24,6 +24,8 @@ Rồi mở http://127.0.0.1:8080/. Đưa lên GitHub Pages hay máy chủ tĩnh 
 
 Link chính là phòng: người tạo phòng đang ở ứng dụng khác hay đã lỡ đóng trang thì bạn bè vẫn vào được và gặp nhau, ai tới trước giữ phòng hộ. Chủ phòng quay lại trang, hoặc mở lại đúng link đó, là cầm lại phòng. Đang ở trong phòng thì địa chỉ trên thanh trình duyệt cũng là link mời.
 
+Mở bằng link mời thì bảng vào phòng hiện ngay, gõ tên và ngồi chờ trong sảnh được luôn, cảnh 3D (chừng 12 MB) tải tiếp phía sau. Cả phòng thấy ai còn đang tải; chủ phòng lỡ chia bài sớm thì người đó tải xong là vào thẳng ván. Mạng đứt giữa tệp thì tự tải lại.
+
 Ảnh hiện ra khi dán link vào Zalo hay Messenger là `assets/anh-moi.jpg`, tên và câu giới thiệu nằm ở các thẻ `og:` trong `index.html`. Đổi địa chỉ trang thì sửa luôn địa chỉ trong các thẻ đó.
 
 ## Góc nhìn
@@ -113,10 +115,14 @@ node cong-cu/kt-bung.mjs
 ```
 
 ```bash
+node cong-cu/kt-tep.mjs
+```
+
+```bash
 node cong-cu/kt-duong.mjs
 ```
 
-`kt-duong.mjs` dựng mấy máy chủ trung chuyển nhỏ ngay trên máy rồi cho chúng chết và sống lại giữa chừng; thêm `THAT=1` ở trước để thử với máy chủ thật. `kt-moi.cjs` mở hai trình duyệt, bấm đúng cảnh rủ bạn bằng link từ đầu tới lúc chủ phòng thoát; thêm `VANG=1` thì chủ phòng đóng trang ngay sau khi gửi link.
+`kt-duong.mjs` dựng mấy máy chủ trung chuyển nhỏ ngay trên máy rồi cho chúng chết và sống lại giữa chừng; thêm `THAT=1` ở trước để thử với máy chủ thật. `kt-moi.cjs` mở hai trình duyệt, bấm đúng cảnh rủ bạn bằng link từ đầu tới lúc chủ phòng thoát; thêm `VANG=1` thì chủ phòng đóng trang ngay sau khi gửi link, `CHAM=1` thì bạn dùng mạng yếu và chủ chia bài khi bạn còn đang tải. `kt-tep.mjs` nhắc khi danh sách tải trước trong `index.html` hay tổng dung lượng ghi trong mã lệch với tệp thật; thêm `sua` ở cuối để nó tự sửa.
 
 `kt-trang.cjs` mở trang thật rồi tự chơi trọn ván với đủ 24 vai. Hai bài mở trình duyệt cần gói `playwright` và một máy chủ tệp đang chạy.
 

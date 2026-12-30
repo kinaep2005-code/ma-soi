@@ -33,8 +33,18 @@ export const nghi = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 /** Chờ card đồ họa làm xong những gì đã gửi, không chặn trang. */
 export const choCard = (gl) => new Promise((r) => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); const xem = () => { if (s && gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) return setTimeout(xem, 2); s && gl.deleteSync(s); r(); }; setTimeout(xem, 0); });
 
-/** Tải một tệp, mạng chập chờn thì thử lại vài lần. */
-async function lay(url) { for (let i = 0; ; i++) { try { const r = await fetch(url); if (r.ok) return r; throw new Error(url + ' ' + r.status); } catch (e) { if (i >= 2) throw e; await nghi(500 * 2 ** i); } } }
+/** Số byte đã về, để màn chờ chạy đều theo mạng thật. */
+export const TAI = { nhan: 0, bao: null, dang: 0, hang: [] };
+/** Mỗi lúc chỉ tải bốn tệp nặng, chừa đường cho ảnh mặt nạ, phông chữ và phòng chơi. */
+const muon = () => (TAI.dang < 4 ? (TAI.dang++, Promise.resolve()) : new Promise((r) => TAI.hang.push(r))), tra = () => { const r = TAI.hang.shift(); r ? r() : TAI.dang--; };
+/** Tải trọn một tệp. Mạng điện thoại hay đứt giữa chừng: đứt lúc nào cũng tải lại, tới năm lần. */
+async function lay(url) { await muon(); try { return await layMot(url); } finally { tra(); } }
+async function layMot(url) {
+  for (let i = 0; ; i++) {
+    let n = 0; const co = (k) => { n += k; TAI.nhan += k; TAI.bao?.(); };
+    try { const r = await fetch(url, { priority: 'low' }); if (!r.ok) throw new Error(url + ' ' + r.status); let b; if (r.body?.getReader) { const L = [], d = r.body.getReader(); for (;;) { const { done, value } = await d.read(); if (done) break; L.push(value); co(value.length); } b = new Blob(L, { type: r.headers.get('content-type') || '' }); } else { b = await r.blob(); co(b.size); } return new Response(b); } catch (e) { co(-n); if (i >= 4) throw e; await nghi(500 * 2 ** i); }
+  }
+}
 export async function docAnh(url, rong = 0) {
   const r = await lay(url);
   const b = await r.blob(), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
